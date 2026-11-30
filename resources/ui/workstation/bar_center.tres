@@ -1,0 +1,6 @@
+[gd_resource type="StyleBoxTexture" format=3]
+[ext_resource type="Texture2D" path="res://art/ui/workstation_texture_fix_v1/bar_repeat.png" id="texture"]
+[resource]
+texture = ExtResource("texture")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1

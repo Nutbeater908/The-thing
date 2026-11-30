@@ -1,0 +1,391 @@
+[gd_scene format=3]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/mechanical_panel.tscn" id="mechanical_panel"]
+[ext_resource type="Script" path="res://scripts/ui/assembly_workstation.gd" id="script"]
+[ext_resource type="Theme" path="res://resources/ui/workstation/workstation_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/toolbar_frame.tscn" id="bar"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/part_list_card.tscn" id="list"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/part_grid_card.tscn" id="grid"]
+[ext_resource type="Script" path="res://scripts/ui/workstation_assembly_view.gd" id="assembly_view"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/property_group.tscn" id="fold"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/workstation_config_dialog.tscn" id="dialog"]
+
+
+[node name="AssemblyWorkstation" type="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.043, 0.046, 1)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="TopBar" parent="Layout" instance=ExtResource("bar")]
+
+
+[node name="Margin" type="MarginContainer" parent="Layout/TopBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Row" type="HBoxContainer" parent="Layout/TopBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Brand" type="Label" parent="Layout/TopBar/Margin/Row"]
+layout_mode = 2
+text = "整备终端"
+theme_override_font_sizes/font_size = 16
+
+[node name="ConfigName" type="LineEdit" parent="Layout/TopBar/Margin/Row"]
+alignment = 1
+clip_contents = true
+expand_to_text_length = false
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(190, 0)
+text = "机体名称占位"
+
+[node name="Readout" type="Label" parent="Layout/TopBar/Margin/Row"]
+layout_mode = 2
+text = "[类型]  部件 —  |  质量 —  |  供能 —"
+size_flags_horizontal = 3
+
+[node name="Notice" type="Label" parent="Layout/TopBar/Margin/Row"]
+layout_mode = 2
+text = "整备工作站"
+theme_override_font_sizes/font_size = 12
+
+[node name="Middle" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="Library" parent="Layout/Middle" instance=ExtResource("mechanical_panel")]
+layout_mode = 2
+custom_minimum_size = Vector2(290, 0)
+
+[node name="Body" type="VBoxContainer" parent="Layout/Middle/Library"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Tools" type="HBoxContainer" parent="Layout/Middle/Library/Body"]
+layout_mode = 2
+
+[node name="Category" type="Label" parent="Layout/Middle/Library/Body/Tools"]
+layout_mode = 2
+text = "部件大类 A"
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+
+[node name="ListMode" type="Button" parent="Layout/Middle/Library/Body/Tools"]
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(32, 32)
+unique_name_in_owner = true
+layout_mode = 2
+text = "列表"
+
+
+[node name="GridMode" type="Button" parent="Layout/Middle/Library/Body/Tools"]
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(32, 32)
+unique_name_in_owner = true
+layout_mode = 2
+text = "网格"
+
+
+[node name="Density" type="OptionButton" parent="Layout/Middle/Library/Body/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+selected = 0
+popup/item_0/text = "2列"
+popup/item_0/id = 2
+popup/item_1/text = "3列"
+popup/item_1/id = 3
+popup/item_2/text = "4列"
+popup/item_2/id = 4
+
+[node name="Tabs" type="HBoxContainer" parent="Layout/Middle/Library/Body"]
+layout_mode = 2
+
+[node name="TabA" type="Button" parent="Layout/Middle/Library/Body/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "A"
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+
+[node name="TabB" type="Button" parent="Layout/Middle/Library/Body/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "B"
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = false
+
+[node name="TabC" type="Button" parent="Layout/Middle/Library/Body/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "C"
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = false
+
+[node name="TabD" type="Button" parent="Layout/Middle/Library/Body/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "D"
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = false
+
+[node name="Search" type="LineEdit" parent="Layout/Middle/Library/Body"]
+alignment = 1
+clip_contents = true
+expand_to_text_length = false
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "搜索占位部件…"
+
+[node name="Order" type="OptionButton" parent="Layout/Middle/Library/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+selected = 0
+popup/item_0/text = "按名称"
+popup/item_1/text = "按质量（占位）"
+popup/item_2/text = "按费用（占位）"
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Middle/Library/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Layout/Middle/Library/Body/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Grids" type="GridContainer" parent="Layout/Middle/Library/Body/Scroll"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+
+[node name="AssemblyArea" type="Control" parent="Layout/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(320, 0)
+size_flags_horizontal = 3
+clip_contents = true
+
+[node name="AssemblyView" type="Control" parent="Layout/Middle/AssemblyArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+clip_contents = true
+script = ExtResource("assembly_view")
+
+[node name="Center" type="CenterContainer" parent="Layout/Middle/AssemblyArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Placeholder" type="Label" parent="Layout/Middle/AssemblyArea/Center"]
+layout_mode = 2
+text = "[机体预览占位]\n\n仅查看界面，不操作真实装配"
+horizontal_alignment = 1
+modulate = Color(0.5, 0.51, 0.48, 1)
+
+[node name="Title" type="Label" parent="Layout/Middle/AssemblyArea"]
+offset_left = 20.0
+offset_top = 20.0
+mouse_filter = 2
+text = "装配工作区 / ASSEMBLY"
+
+[node name="Stats" parent="Layout/Middle" instance=ExtResource("mechanical_panel")]
+layout_mode = 2
+custom_minimum_size = Vector2(240, 0)
+
+[node name="Body" type="VBoxContainer" parent="Layout/Middle/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Title" type="Label" parent="Layout/Middle/Stats/Body"]
+layout_mode = 2
+text = "机体总体数据"
+theme_override_font_sizes/font_size = 18
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Middle/Stats/Body"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Groups" type="VBoxContainer" parent="Layout/Middle/Stats/Body/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Core" parent="Layout/Middle/Stats/Body/Scroll/Groups" instance=ExtResource("fold")]
+layout_mode = 2
+heading = "核心数据"
+opened = true
+lines = PackedStringArray("部件数量 —", "总质量 —", "供能输出 —", "供能需求 —", "供能余量 —")
+
+[node name="Movement" parent="Layout/Middle/Stats/Body/Scroll/Groups" instance=ExtResource("fold")]
+layout_mode = 2
+heading = "移动性能"
+opened = true
+lines = PackedStringArray("地面速度 —", "跳跃高度 —", "空中加速度 —", "空中速度上限 —")
+
+[node name="Structure" parent="Layout/Middle/Stats/Body/Scroll/Groups" instance=ExtResource("fold")]
+layout_mode = 2
+heading = "结构与接口"
+opened = false
+lines = PackedStringArray("机体尺寸 —", "接口占用 —", "部件组成 —")
+
+[node name="Warnings" parent="Layout/Middle/Stats/Body/Scroll/Groups" instance=ExtResource("fold")]
+layout_mode = 2
+heading = "警告与建议"
+opened = false
+lines = PackedStringArray("暂无真实校验数据", "所有数值均为占位")
+
+[node name="Version" type="Label" parent="Layout/Middle/Stats/Body"]
+layout_mode = 2
+text = "新配置独立保存 · 费用占位"
+theme_override_font_sizes/font_size = 11
+
+[node name="BottomBar" parent="Layout" instance=ExtResource("bar")]
+
+
+[node name="Margin" type="MarginContainer" parent="Layout/BottomBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Row" type="HBoxContainer" parent="Layout/BottomBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Undo" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "撤销"
+
+
+[node name="Redo" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "重做"
+
+
+[node name="Save" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "保存配置"
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(110, 38)
+
+[node name="QuickSave" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "快速保存"
+
+
+[node name="Load" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "载入配置"
+
+
+[node name="Clear" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "清空配置"
+
+
+[node name="Info" type="Label" parent="Layout/BottomBar/Margin/Row"]
+layout_mode = 2
+text = "仅预览 · 无存档写入"
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 12
+
+[node name="ZoomOut" type="Button" parent="Layout/BottomBar/Margin/Row"]
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(32, 32)
+unique_name_in_owner = true
+layout_mode = 2
+text = "−"
+
+
+[node name="ZoomValue" type="Label" parent="Layout/BottomBar/Margin/Row"]
+layout_mode = 2
+text = "100%"
+unique_name_in_owner = true
+
+[node name="ZoomIn" type="Button" parent="Layout/BottomBar/Margin/Row"]
+theme_type_variation = &"IconButton"
+custom_minimum_size = Vector2(32, 32)
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+
+[node name="ConfigurationDialog" parent="." instance=ExtResource("dialog")]
+unique_name_in_owner = true
+
+[node name="DetailsDialog" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+title = "详情预览"
+size = Vector2i(460, 260)
+
+[node name="ConfirmAction" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "确认操作"

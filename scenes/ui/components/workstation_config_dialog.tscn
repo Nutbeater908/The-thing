@@ -1,0 +1,26 @@
+[gd_scene format=3]
+[node name="ConfigurationDialog" type="AcceptDialog"]
+title = "配置管理"
+size = Vector2i(540, 350)
+[node name="Body" type="VBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 520.0
+offset_bottom = 280.0
+[node name="Name" type="LineEdit" parent="Body"]
+alignment = 1
+clip_contents = true
+expand_to_text_length = false
+layout_mode = 2
+placeholder_text = "配置名称"
+[node name="Slots" type="OptionButton" parent="Body"]
+layout_mode = 2
+[node name="Summary" type="Label" parent="Body"]
+layout_mode = 2
+text = "选择配置槽位"
+[node name="Notice" type="Label" parent="Body"]
+layout_mode = 2
+text = "独立配置文件，不读取或覆盖旧存档。"
+[node name="Execute" type="Button" parent="Body"]
+layout_mode = 2
+text = "保存到所选槽位"

@@ -1,0 +1,205 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ui/panel_native_frame.gd" id="native_frame"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/TL.png" id="TL"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/TR.png" id="TR"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/BL.png" id="BL"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/BR.png" id="BR"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/L.png" id="L"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/R.png" id="R"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/T.png" id="T"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/B.png" id="B"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/FILL.png" id="FILL"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/装饰_13.png" id="装饰_13"]
+[ext_resource type="Texture2D" path="res://art/ui/panel_native_v4/装饰_14.png" id="装饰_14"]
+[sub_resource type="StyleBoxEmpty" id="Margins"]
+content_margin_left = 24.0
+content_margin_right = 24.0
+content_margin_top = 32.0
+content_margin_bottom = 32.0
+[node name="MechanicalPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(170, 120)
+theme_override_styles/panel = SubResource("Margins")
+[node name="Decoration" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+[node name="Frame" type="Control" parent="Decoration"]
+script = ExtResource("native_frame")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_right = 24.0
+offset_top = -32.0
+offset_bottom = 32.0
+mouse_filter = 2
+
+[node name="Native" type="Control" parent="Decoration/Frame"]
+layout_mode = 0
+scale = Vector2(0.25, 0.25)
+mouse_filter = 2
+
+[node name="FILL" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+texture = ExtResource("FILL")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="T" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 337.0
+offset_top = 0.0
+offset_right = -337.0
+offset_bottom = 73.0
+mouse_filter = 2
+texture = ExtResource("T")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="B" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 337.0
+offset_top = -75.0
+offset_right = -337.0
+offset_bottom = -1.0
+mouse_filter = 2
+texture = ExtResource("B")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="L" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = 249.0
+offset_right = 46.0
+offset_bottom = -229.0
+mouse_filter = 2
+texture = ExtResource("L")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="R" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -46.0
+offset_top = 249.0
+offset_right = 0.0
+offset_bottom = -229.0
+mouse_filter = 2
+texture = ExtResource("R")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="装饰_13" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 0.0
+offset_top = -50.5
+offset_right = 46.0
+offset_bottom = 50.5
+mouse_filter = 2
+texture = ExtResource("装饰_13")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="装饰_14" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -45.0
+offset_top = -50.5
+offset_right = 0.0
+offset_bottom = 50.5
+mouse_filter = 2
+texture = ExtResource("装饰_14")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="TL" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 337.0
+offset_bottom = 249.0
+mouse_filter = 2
+texture = ExtResource("TL")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="TR" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -337.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 249.0
+mouse_filter = 2
+texture = ExtResource("TR")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BL" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -229.0
+offset_right = 337.0
+offset_bottom = 0.0
+mouse_filter = 2
+texture = ExtResource("BL")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="BR" type="TextureRect" parent="Decoration/Frame/Native"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -337.0
+offset_top = -229.0
+offset_right = 0.0
+offset_bottom = 0.0
+mouse_filter = 2
+texture = ExtResource("BR")
+expand_mode = 1
+stretch_mode = 0

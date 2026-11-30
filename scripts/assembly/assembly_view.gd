@@ -28,6 +28,7 @@ var snap := {}
 var _panning := false
 
 signal notice(text: String)
+signal assembly_changed
 
 var _menu: PopupMenu
 var _menu_target := {}
@@ -128,6 +129,7 @@ func _on_left(mouse: Vector2) -> void:
 			if assembly.attach(held, snap["parent"], snap["socket"], held_rotation):
 				_record("安装 %s" % held.display_name)
 				held = null
+				assembly_changed.emit()
 		else:
 			_place_subtree(snap)
 		queue_redraw()
@@ -157,9 +159,11 @@ func _on_right(event: InputEventMouseButton) -> void:
 	if event.shift_pressed:
 		if assembly.remove(idx).size() > 0:
 			_record("拆下 %s" % p.data.display_name)
+			assembly_changed.emit()
 	else:
 		if assembly.remove(idx).size() > 0:
 			_record("拆除 %s" % p.data.display_name)
+			assembly_changed.emit()
 	queue_redraw()
 
 
@@ -227,6 +231,7 @@ func _on_menu_pick(id: int) -> void:
 	var part: PartData = _menu_parts[id]
 	if assembly.attach(part, _menu_target["part"], _menu_target["socket"], 0):
 		_record("安装 %s" % part.display_name)
+		assembly_changed.emit()
 	else:
 		notice.emit("装不上：方向不匹配")
 	queue_redraw()
@@ -272,6 +277,7 @@ func _place_subtree(target: Dictionary) -> void:
 	_record("移动 %s" % list[0]["data"].display_name)
 	held = null
 	moving = {}
+	assembly_changed.emit()
 
 
 func _has_tool_socket(index: int) -> bool:
@@ -298,15 +304,18 @@ func _record(label: String) -> void:
 func undo() -> void:
 	if journal.can_undo():
 		_restore(journal.undo(Blueprint.to_dict(assembly)))
+		assembly_changed.emit()
 
 
 func redo() -> void:
 	if journal.can_redo():
 		_restore(journal.redo())
+		assembly_changed.emit()
 
 
 func jump_to(step: int) -> void:
 	_restore(journal.jump(step))
+	assembly_changed.emit()
 
 
 func _restore(snapshot: Dictionary) -> void:

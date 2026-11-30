@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+
+[node name="ConfigurationDialog" type="AcceptDialog"]
+title = "配置管理预览"
+size = Vector2i(500, 300)
+
+[node name="Body" type="VBoxContainer" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 480.0
+offset_bottom = 240.0
+
+[node name="Name" type="LineEdit" parent="Body"]
+alignment = 1
+clip_contents = true
+expand_to_text_length = false
+layout_mode = 2
+placeholder_text = "配置名称占位"
+
+[node name="Slot0" type="Button" parent="Body"]
+layout_mode = 2
+text = "配置槽位 1（占位）"
+
+[node name="Slot1" type="Button" parent="Body"]
+layout_mode = 2
+text = "配置槽位 2（占位）"
+
+[node name="Slot2" type="Button" parent="Body"]
+layout_mode = 2
+text = "配置槽位 3（占位）"
+
+[node name="Notice" type="Label" parent="Body"]
+layout_mode = 2
+text = "仅预览，不读取或写入真实配置"

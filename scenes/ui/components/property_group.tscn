@@ -1,0 +1,40 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ui/preview_fold.gd" id="script"]
+
+[node name="PropertyGroup" type="VBoxContainer"]
+script = ExtResource("script")
+heading = "属性分组"
+lines = PackedStringArray("属性 A       —", "属性 B       —")
+
+[node name="Header" type="Button" parent="."]
+layout_mode = 2
+text = "▼ 属性分组"
+alignment = 0
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Value0" type="Label" parent="Content"]
+layout_mode = 2
+text = "属性占位     —"
+theme_override_font_sizes/font_size = 13
+
+[node name="Value1" type="Label" parent="Content"]
+layout_mode = 2
+text = "属性占位     —"
+theme_override_font_sizes/font_size = 13
+
+[node name="Value2" type="Label" parent="Content"]
+layout_mode = 2
+text = "属性占位     —"
+theme_override_font_sizes/font_size = 13
+
+[node name="Value3" type="Label" parent="Content"]
+layout_mode = 2
+text = "属性占位     —"
+theme_override_font_sizes/font_size = 13
+
+[node name="Value4" type="Label" parent="Content"]
+layout_mode = 2
+text = "属性占位     —"
+theme_override_font_sizes/font_size = 13

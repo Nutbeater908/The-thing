@@ -1,0 +1,56 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ui/preview_card.gd" id="script"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/nested.tres" id="style"]
+
+[node name="PartListCard" type="PanelContainer"]
+size_flags_horizontal = 3
+script = ExtResource("script")
+theme_override_styles/panel = ExtResource("style")
+
+[node name="Body" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Body/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "[类] 部件占位"
+theme_override_font_sizes/font_size = 12
+text_overrun_behavior = 3
+
+[node name="Details" type="Button" parent="Body/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "…"
+tooltip_text = "部件详情"
+
+[node name="Row" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="Preview" type="Label" parent="Body/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 64)
+text = "[预览]"
+
+[node name="Copy" type="VBoxContainer" parent="Body/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Attributes" type="Label" parent="Body/Row/Copy"]
+layout_mode = 2
+text = "属性 A — / B —"
+theme_override_font_sizes/font_size = 12
+
+[node name="Description" type="Label" parent="Body/Row/Copy"]
+layout_mode = 2
+text = "部件简介占位"
+theme_override_font_sizes/font_size = 12
+
+[node name="Cost" type="Label" parent="Body"]
+layout_mode = 2
+text = "费用 —"
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 12

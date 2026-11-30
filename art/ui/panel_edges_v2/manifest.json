@@ -1,0 +1,62 @@
+{
+  "edge_l": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-89227fdb.png",
+    "approved_crop": [
+      20,
+      610,
+      84,
+      810
+    ],
+    "size": [
+      16,
+      50
+    ],
+    "scale": 0.25,
+    "alpha_cleanup": false
+  },
+  "edge_r": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-89227fdb.png",
+    "approved_crop": [
+      940,
+      610,
+      1004,
+      810
+    ],
+    "size": [
+      16,
+      50
+    ],
+    "scale": 0.25,
+    "alpha_cleanup": false
+  },
+  "edge_t": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-89227fdb.png",
+    "approved_crop": [
+      450,
+      5,
+      574,
+      69
+    ],
+    "size": [
+      31,
+      16
+    ],
+    "scale": 0.25,
+    "alpha_cleanup": false
+  },
+  "edge_b": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-89227fdb.png",
+    "approved_crop": [
+      450,
+      936,
+      574,
+      1000
+    ],
+    "size": [
+      31,
+      16
+    ],
+    "scale": 0.25,
+    "alpha_cleanup": false
+  }
+}

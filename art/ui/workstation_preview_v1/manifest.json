@@ -1,0 +1,158 @@
+{
+  "panel": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-89227fdb.png",
+    "crop": [
+      15,
+      0,
+      1010,
+      1008
+    ],
+    "size": [
+      256,
+      259
+    ]
+  },
+  "nested": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-a54feb70.png",
+    "crop": [
+      84,
+      80,
+      940,
+      938
+    ],
+    "size": [
+      192,
+      192
+    ]
+  },
+  "bar": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-c6c3d433.png",
+    "crop": [
+      0,
+      450,
+      1024,
+      558
+    ],
+    "size": [
+      512,
+      54
+    ]
+  },
+  "input": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-b887a8fd.png",
+    "crop": [
+      1,
+      403,
+      1023,
+      605
+    ],
+    "size": [
+      384,
+      76
+    ]
+  },
+  "tooltip": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-ed93f534.png",
+    "crop": [
+      1,
+      143,
+      1024,
+      862
+    ],
+    "size": [
+      256,
+      180
+    ]
+  },
+  "primary": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-9da49c92.png",
+    "crop": [
+      5,
+      377,
+      1020,
+      634
+    ],
+    "size": [
+      256,
+      65
+    ]
+  },
+  "primary_hover": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-e2099902.png",
+    "crop": [
+      5,
+      377,
+      1020,
+      634
+    ],
+    "size": [
+      256,
+      65
+    ]
+  },
+  "secondary": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-b3548a40.png",
+    "crop": [
+      4,
+      377,
+      1020,
+      634
+    ],
+    "size": [
+      256,
+      65
+    ]
+  },
+  "secondary_hover": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-0b67b13a.png",
+    "crop": [
+      4,
+      377,
+      1020,
+      634
+    ],
+    "size": [
+      256,
+      65
+    ]
+  },
+  "secondary_pressed": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-5f45b2e3.png",
+    "crop": [
+      4,
+      377,
+      1020,
+      634
+    ],
+    "size": [
+      256,
+      65
+    ]
+  },
+  "secondary_disabled": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-1d3a3eb2.png",
+    "crop": [
+      4,
+      377,
+      1020,
+      634
+    ],
+    "size": [
+      256,
+      65
+    ]
+  },
+  "icon": {
+    "source": "F:\\DSH\\workspace\\dsh-image-gen\\image-dd77ee7a.png",
+    "crop": [
+      135,
+      146,
+      889,
+      868
+    ],
+    "size": [
+      96,
+      92
+    ]
+  }
+}
