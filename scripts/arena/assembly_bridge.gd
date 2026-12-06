@@ -10,6 +10,11 @@ class Placed:
 	var rotation := 0
 	var tool: PartData = null
 
+	func anchor_position() -> Vector2:
+		if data.anchor == null:
+			return position
+		return position + SocketData.rotate_vec(data.anchor.offset, rotation)
+
 
 ## 整台机体：部件列表 + 包围盒 + 各接口的世界坐标
 class Body:
@@ -71,26 +76,43 @@ static func root_bottom_at(body: Body, bottom_y := 0.0) -> Vector2:
 	return Vector2(0.0, bottom_y - bottom)
 
 
-## 让髋点上方 leg_len 的高度落到地面：机身被腿"顶起来"
-## 现在从实际装配的腿读取骨长，不再用固定的标准腿
-static func hip_ground_lift(body: Body, ground_y := 0.0, standing_bend := 0.88) -> Vector2:
-	if body.parts.is_empty():
+## 当前走跑协调器使用第一个有完整分段几何的运动部件。
+static func primary_leg(body: Body) -> Placed:
+	var index := primary_leg_index(body.parts)
+	return body.parts[index] if index >= 0 else null
+
+
+## Assembly.Part 与 Placed 均提供 data，整备站与关卡使用同一选腿规则。
+static func primary_leg_index(parts: Array) -> int:
+	for i in parts.size():
+		var part: PartData = parts[i].data
+		if part.category != PartData.Category.LOCOMOTION:
+			continue
+		var spec := LegGeometry.from_part(part)
+		if spec.upper_length > 0.0 and spec.lower_length > 0.0:
+			return i
+	return -1
+
+
+static func ground_mobility(part: PartData, defaults: Resource) -> Dictionary:
+	var speed_limit: float = defaults.walk_speed
+	var acceleration: float = defaults.acceleration
+	if part != null:
+		if part.ground_speed_limit >= 0.0:
+			speed_limit = part.ground_speed_limit
+		if part.ground_acceleration >= 0.0:
+			acceleration = part.ground_acceleration
+	return {"speed_limit": speed_limit, "acceleration": acceleration}
+
+
+## 让实际安装的腿以关卡站高对齐地面。
+static func hip_ground_lift(body: Body, ground_y := 0.0, standing_bend := -1.0) -> Vector2:
+	var leg := primary_leg(body)
+	if leg == null:
 		return Vector2.ZERO
-	
-	# 找第一个运动部件，读其腿长
-	var leg_spec: LegGeometry.Spec = null
-	for part in body.parts:
-		if part.data.category == PartData.Category.LOCOMOTION:
-			leg_spec = LegGeometry.from_part(part.data)
-			break
-	
-	if leg_spec == null or leg_spec.total_length <= 0.0:
-		return Vector2.ZERO
-	
-	var hip_pos: Vector2 = socket_of(body, &"hip")
-	# 髋点离地 = 弯曲后的腿长 + 脚掌厚度（不能漏掉脚掌，否则身体压低、腿会顶到机身）
-	var effective_height := leg_spec.total_length * standing_bend + leg_spec.foot_offset.y
-	return Vector2(0.0, (ground_y - effective_height) - hip_pos.y)
+	var spec := LegGeometry.from_part(leg.data)
+	var ratio := leg.data.standing_leg_ratio if standing_bend < 0.0 else standing_bend
+	return Vector2(0.0, ground_y - spec.standing_height(ratio) - leg.anchor_position().y)
 
 
 static func height(body: Body) -> float:

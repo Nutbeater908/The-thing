@@ -1,7 +1,9 @@
 extends Control
+const Inspection = preload("res://scripts/ui/assembly_inspection.gd")
 const AirSummary = preload("res://scripts/assembly/air_mobility_summary.gd")
+const MovementTrialTuning = preload("res://resources/arena/slice_movement_tuning.tres")
 const Store = preload("res://scripts/ui/workstation_store.gd")
-const CardData = preload("res://scripts/ui/workstation_part_card.gd")
+const CardData = preload("res://scripts/ui/part_presentation.gd")
 const ListCard = preload("res://scenes/ui/components/workstation_list_card.tscn")
 const GridCard = preload("res://scenes/ui/components/workstation_grid_card.tscn")
 @export var configuration_path := Store.PATH
@@ -40,6 +42,7 @@ func _ready() -> void:
 	%Load.pressed.connect(func(): open_configuration("load"))
 	%QuickSave.pressed.connect(quick_save)
 	%Clear.pressed.connect(func(): confirm_action("清空当前装配？未保存修改会丢失。", clear_configuration))
+	%MovementTrial.pressed.connect(_open_movement_trial)
 	%ZoomIn.pressed.connect(func(): change_zoom(1.1))
 	%ZoomOut.pressed.connect(func(): change_zoom(1.0/1.1))
 	%ConfigurationDialog.get_node("Body/Execute").pressed.connect(execute_configuration)
@@ -54,7 +57,25 @@ func _ready() -> void:
 	saved_signature = signature()
 	update_library()
 	refresh_board()
-	%Info.text = "选用部件后在工作区点击安装 · 滚轮旋转 · Ctrl+滚轮缩放 · 中键平移 · 右键取消/拆除"
+	%Info.text = "点击部件卡片选用 · 工作区点击安装 · R旋转 · 上滚放大/下滚缩小 · 中键平移 · 右键取消/拆除"
+
+func current_assembly() -> Assembly:
+	return view.assembly
+
+
+func _open_movement_trial() -> void:
+	if current_assembly().root_index() < 0:
+		%Info.text = "先装上机身，再进入移动测试场"
+		return
+	var trial = load("res://scenes/prototypes/movement_range_2d.tscn").instantiate()
+	trial.enter_from(self)
+
+
+func on_run_finished(message: String) -> void:
+	view.queue_redraw()
+	view.grab_focus()
+	%Info.text = message
+
 
 func signature() -> String:
 	return JSON.stringify({"name":%ConfigName.text,"body":Blueprint.to_dict(view.assembly)})
@@ -75,7 +96,8 @@ func update_library() -> void:
 	var filtered: Array[PartData] = []
 	for part in library:
 		var match_category := selected_category == 0 or (selected_category == 1 and part.category in [0,2]) or (selected_category == 2 and part.category == 1) or (selected_category == 3 and part.category in [3,4,5])
-		if match_category and (%Search.text.is_empty() or part.display_name.contains(%Search.text)): filtered.append(part)
+		var search_text := "%s %s %s" % [part.display_name, CardData.subtype(part), part.description]
+		if match_category and (%Search.text.is_empty() or search_text.to_lower().contains(%Search.text.to_lower())): filtered.append(part)
 	filtered.sort_custom(func(a: PartData,b: PartData):
 		if %Order.selected == 1: return a.mass < b.mass
 		return a.display_name.naturalnocasecmp_to(b.display_name) < 0
@@ -102,7 +124,7 @@ func select_part(part: PartData) -> void:
 
 func show_part(part: PartData) -> void:
 	%DetailsDialog.title = part.display_name
-	%DetailsDialog.dialog_text = "类别：%s\n质量：%.1f\n部件最大耐久：%.0f\n供能：%+.1f\n尺寸：%.0f × %.0f px\n接口：%d\n费用：占位\n简介：尚未配置" % [CardData.category_name(part.category),part.mass,part.max_hp,part.power,part.size.x,part.size.y,part.sockets.size()]
+	%DetailsDialog.dialog_text = CardData.details(part)
 	%DetailsDialog.popup_centered(Vector2i(480,380))
 
 func set_group(name: String, lines: PackedStringArray) -> void:
@@ -116,8 +138,6 @@ func refresh_board() -> void:
 	var demand := 0.0
 	var endurance := 0.0
 	var tool_count := 0
-	var sockets := 0
-	var used := 0
 	for i in a.parts.size():
 		var p = a.parts[i]
 		var data: Array[PartData] = [p.data]
@@ -126,17 +146,28 @@ func refresh_board() -> void:
 			mass += d.mass; endurance += d.max_hp
 			if d.power > 0: supply += d.power
 			else: demand -= d.power
-		for socket in p.data.sockets:
-			sockets += 1
-			if a.is_socket_used(i,socket.uid): used += 1
+	var structure: Dictionary = Inspection.structure(a)
 	var air: Dictionary = AirSummary.evaluate(a)
 	var warnings := PackedStringArray()
 	for rule in AssemblyRules.check_all(a):
 		if not rule.ok: warnings.append(str(rule.detail))
 	if air.installed and not air.active: warnings.append(str(air.reason))
 	set_group("Core",PackedStringArray(["部件 %d / 工具 %d" % [a.parts.size(),tool_count],"总质量 %.1f（数据单位）" % mass,"供能输出 %.1f" % supply,"供能需求 %.1f" % demand,"供能余量 %+.1f" % (supply-demand)]))
-	set_group("Movement",PackedStringArray(["地面速度：未接入预测","跳跃高度：未接入预测","空中机动：" + ("有效" if air.active else "未生效"),"空中加速度 %.0f" % air.acceleration,"空中速度上限 %.0f" % air.speed_limit]))
-	set_group("Structure",PackedStringArray(["接口 %d / %d" % [used,sockets],"结构耐久合计 %.0f" % endurance,"上述耐久非玩家生命","机体类型：占位"] ))
+	var movement := PackedStringArray()
+	var leg_index := AssemblyBridge.primary_leg_index(a.parts)
+	if leg_index >= 0:
+		var ground := AssemblyBridge.ground_mobility(a.parts[leg_index].data, MovementTrialTuning)
+		movement.append("地面最高速度 %.0f px/s" % ground.speed_limit)
+		movement.append("地面加速度 %.0f px/s²" % ground.acceleration)
+	else:
+		movement.append("地面性能：未装配有效腿部")
+	movement.append_array(PackedStringArray([
+		"跳跃高度：未接入预测", "空中机动：" + ("有效" if air.active else "未生效"),
+		"空中加速度 %.0f" % air.acceleration, "空中速度上限 %.0f" % air.speed_limit
+	]))
+	set_group("Movement", movement)
+	var dimensions: Vector2 = structure.bounds.size
+	set_group("Structure",PackedStringArray(["接口占用 %d / %d（含工具口）" % [structure.used,structure.total],"逻辑外廓 %.0f × %.0f px（非碰撞）" % [dimensions.x,dimensions.y],"结构耐久合计 %.0f（非生命）" % endurance,"组成：" + str(structure.composition),"机体类型：占位"]))
 	set_group("Warnings", warnings if not warnings.is_empty() else PackedStringArray(["当前基础校验通过"]))
 	if not warnings.is_empty(): get_node("Layout/Middle/Stats/Body/Scroll/Groups/Warnings").opened = true
 	get_node("Layout/TopBar/Margin/Row/Readout").text = "[类型占位]  部件 %d  |  质量 %.1f  |  供能 %+.1f  |  警告 %d%s" % [a.parts.size()+tool_count,mass,supply-demand,warnings.size(),"  *未保存" if dirty() else ""]

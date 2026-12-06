@@ -177,6 +177,8 @@ func _update_held(mouse: Vector2) -> void:
 		held_anchor = snap_to_grid(raw - held.size * 0.5)
 		return
 	var off: Vector2 = held.anchor.offset if held.anchor != null else Vector2.ZERO
+	if held.segment_textures.size() >= 2:
+		off = SocketData.rotate_vec(off, held_rotation)
 	held_anchor = snap_to_grid(raw - off)
 	snap = assembly.find_snap(held, held_rotation, raw, SNAP_DISTANCE)
 	if not snap.is_empty():
@@ -365,7 +367,7 @@ func _draw_parts() -> void:
 		if DevFlags.show_collision:
 			draw_rect(r, Color(0.2, 1.0, 0.3, 0.7), false, 1.5)
 		# 多段部件（腿/臂）：按枢轴把各段接起来画
-		if _draw_segments(p, r):
+		if _draw_leg(p.data, p.position, p.rotation):
 			continue
 		if p.data.texture != null:
 			var tr := Rect2(world_to_screen(p.position + p.data.texture_offset), p.data.texture.get_size() * zoom)
@@ -375,41 +377,17 @@ func _draw_parts() -> void:
 			draw_rect(r, Color(0, 0, 0, 0.7), false, 1.5)
 
 
-## 把多段贴图按枢轴接起来画，返回 true 表示已处理
-func _draw_segments(p, _r: Rect2) -> bool:
-	var d = p.data
-	if d.segment_textures.size() < 2:
+## 已装部件和手持件使用同一套关节变换。
+func _draw_leg(part: PartData, position: Vector2, rotation: int, tint := Color.WHITE) -> bool:
+	var preview := LegGeometry.make_preview(part)
+	if preview == null:
 		return false
-	
-	var spec := LegGeometry.from_part(d)
-	if spec.total_length <= 0.0:
-		return false
-	
-	# 髋和踝的世界坐标（拼装盘上，假设腿垂直向下）
-	var hip_world: Vector2 = p.position
-	if d.anchor != null:
-		hip_world += d.anchor.offset
-	var ankle_world: Vector2 = hip_world + Vector2(0.0, spec.total_length)
-	
-	# 计算三段变换
-	var transforms := LegGeometry.compute_transforms(spec, hip_world, ankle_world)
-	
-	for i in mini(d.segment_textures.size(), transforms.size()):
-		var tex: Texture2D = d.segment_textures[i]
-		if tex == null:
-			continue
-		var t: Dictionary = transforms[i]
-		var offset := Vector2.ZERO
-		if i == 0:
-			offset = -spec.hip
-		elif i == 1:
-			offset = -spec.knee_lower
-		elif i == 2:
-			offset = -spec.ankle_foot
-		var pos: Vector2 = world_to_screen(t["position"] + offset)
-		draw_texture_rect(tex, Rect2(pos, tex.get_size() * zoom), false)
+	var hip := position
+	if part.anchor != null:
+		hip += SocketData.rotate_vec(part.anchor.offset, rotation)
+	var view := Transform2D(rotation * PI * 0.5, Vector2.ONE * zoom, 0.0, world_to_screen(hip))
+	preview.draw_on(self, view, tint)
 	return true
-
 
 func _draw_sockets() -> void:
 	var tex := _disc()
@@ -437,29 +415,8 @@ func _draw_held() -> void:
 	if held == null:
 		return
 	var r := Rect2(world_to_screen(held_anchor), held.size * zoom)
-	if held.segment_textures.size() >= 2:
-		var spec := LegGeometry.from_part(held)
-		if spec.total_length > 0.0:
-			var hip_world: Vector2 = held_anchor
-			if held.anchor != null:
-				hip_world += held.anchor.offset
-			var ankle_world: Vector2 = hip_world + Vector2(0.0, spec.total_length)
-			var transforms := LegGeometry.compute_transforms(spec, hip_world, ankle_world)
-			for i in mini(held.segment_textures.size(), transforms.size()):
-				var tex: Texture2D = held.segment_textures[i]
-				if tex == null:
-					continue
-				var t: Dictionary = transforms[i]
-				var offset := Vector2.ZERO
-				if i == 0:
-					offset = -spec.hip
-				elif i == 1:
-					offset = -spec.knee_lower
-				elif i == 2:
-					offset = -spec.ankle_foot
-				var pos: Vector2 = world_to_screen(t["position"] + offset)
-				draw_texture_rect(tex, Rect2(pos, tex.get_size() * zoom), false, Color(1, 1, 1, 0.65))
-			return
+	if _draw_leg(held, held_anchor, held_rotation, Color(1, 1, 1, 0.65)):
+		return
 	if held.texture != null:
 		var tr := Rect2(world_to_screen(held_anchor + held.texture_offset), held.texture.get_size() * zoom)
 		draw_texture_rect(held.texture, tr, false, Color(1, 1, 1, 0.65))

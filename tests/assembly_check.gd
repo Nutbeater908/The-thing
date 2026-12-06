@@ -116,7 +116,7 @@ func _run() -> void:
 
 	# 真实资源
 	var lib := PartsLibrary.catalog()
-	check(lib.size() == 10, "library loads 10 parts (got %d)" % lib.size())
+	check(lib.size() == 11, "library loads 11 parts (got %d)" % lib.size())
 	var expect := {
 		&"chassis": {"root": true, "tool": false},
 		&"arm_standard": {"root": false, "tool": false},

@@ -349,6 +349,13 @@ layout_mode = 2
 text = "清空配置"
 
 
+[node name="MovementTrial" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "移动测试场"
+tooltip_text = "用当前已安装的机体测试走跑和跳跃"
+
+
 [node name="Info" type="Label" parent="Layout/BottomBar/Margin/Row"]
 layout_mode = 2
 text = "仅预览 · 无存档写入"

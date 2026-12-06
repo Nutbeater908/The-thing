@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" uid="uid://csxsflf4surk" path="res://scripts/arena/slice_tuning.gd" id="1_tuning"]
+
+[resource]
+resource_local_to_scene = true
+script = ExtResource("1_tuning")
+walk_speed = 1000.0
+acceleration = 3000.0
+jump_speed = 600.0

@@ -22,4 +22,6 @@ func refresh() -> void:
 	for i in $Content.get_child_count():
 		var row := $Content.get_child(i) as Label
 		row.visible = i < lines.size()
-		if i < lines.size(): row.text = lines[i]
+		if i < lines.size():
+			row.text = lines[i]
+			row.tooltip_text = lines[i]

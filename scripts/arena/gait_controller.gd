@@ -23,14 +23,19 @@ var run_max_steps_per_second := 3.8
 var run_step_height := 48.0
 var running := false
 const RUN_CONTACT := 0.43
-const RUN_BLEND_TIME := 0.13
 const AIR_SETTLE_TIME := 0.12
 const AIR_MID_SHORTEN := 10.0
 const AIR_LAND_LEAD := 0.13
 var _run_phase := 0.0
-var _run_blend := 0.0
-var _run_from_near := Vector2.ZERO
-var _run_from_far := Vector2.ZERO
+class RunFoot:
+	var phase := -1.0
+	var planted := false
+	var swing_phase := -1.0
+	var swing_x := 0.0
+	var swing_lift := 0.0
+
+var _near_run := RunFoot.new()
+var _far_run := RunFoot.new()
 var _air_elapsed := 0.0
 var _air_from_near := Vector2.ZERO
 var _air_from_far := Vector2.ZERO
@@ -52,7 +57,6 @@ func init_stance(hip_world: Vector2, height: float) -> void:
 	far_offset = Vector2(0.0, height)
 	state = State.BOTH_GROUNDED
 	running = false
-	_run_blend = 0.0
 	_finishing_run_step = false
 	_swing_progress = 0.0
 	_hip = hip_world
@@ -67,7 +71,6 @@ func update(delta: float, hip: Vector2, fwd_vel: float, facing: float, grounded:
 			_air_from_far = far_offset
 			_air_elapsed = 0.0
 			_air_landing_blend = 0.0
-			_run_blend = 0.0
 			_run_phase = 0.0
 			running = false
 		else:
@@ -88,26 +91,28 @@ func update(delta: float, hip: Vector2, fwd_vel: float, facing: float, grounded:
 		far_offset.x = -far_offset.x
 		_swing_start_x = -_swing_start_x
 		_swing_target_x = -_swing_target_x
+		_near_run.swing_x = -_near_run.swing_x
+		_far_run.swing_x = -_far_run.swing_x
 	_facing = next_facing
 	var dx := (hip.x - _hip.x) * _facing if _has_hip and not landed else 0.0
 	_hip = hip
 	_has_hip = true
 
 	var speed := absf(fwd_vel)
-	var wants_run := not landed and not plant_only and absf(dx) > 0.0001 and speed >= (run_exit_speed if running else run_enter_speed)
+	var wants_run := not landed and not plant_only and absf(dx) > 0.0001 and should_run(speed)
 	if wants_run:
 		if not running:
-			_run_from_near = near_offset
-			_run_from_far = far_offset
-			_run_blend = 0.0
-			_run_phase = 0.0 if near_offset.x * signf(dx) >= far_offset.x * signf(dx) else 0.5
+			_near_run = RunFoot.new()
+			_far_run = RunFoot.new()
+			var near_support := state == State.FAR_SWING or (state != State.NEAR_SWING and
+				near_offset.x * signf(dx) >= far_offset.x * signf(dx))
+			_run_phase = 0.0 if near_support else 0.5
 		running = true
 		state = State.BOTH_GROUNDED
-		_update_run_pose(delta, dx, speed)
+		_update_run_pose(dx, speed)
 		return _result()
 	if running:
 		running = false
-		_run_blend = 0.0
 		# Finish the raised foot with the walking controller instead of snapping it down.
 		var near_lift := _ground_offset(near_offset.x) - near_offset.y
 		var far_lift := _ground_offset(far_offset.x) - far_offset.y
@@ -165,6 +170,9 @@ func update(delta: float, hip: Vector2, fwd_vel: float, facing: float, grounded:
 func _result() -> Dictionary:
 	return {"near": near_offset, "far": far_offset}
 
+func should_run(speed: float) -> bool:
+	return absf(speed) >= (run_exit_speed if running else run_enter_speed)
+
 func _available_x(foot_y: float) -> float:
 	if leg_reach <= 0.0:
 		return INF
@@ -207,27 +215,60 @@ func _step_swing(advance: float, near_leg: bool) -> void:
 	if _swing_progress >= 1.0:
 		state = State.BOTH_GROUNDED
 
-func _update_run_pose(delta: float, dx: float, speed: float) -> void:
+func _update_run_pose(dx: float, speed: float) -> void:
 	var steps := minf(run_max_steps_per_second, speed / (stride_length * 1.7))
 	var cycle_per_second := maxf(0.1, steps * 0.5)
-	_run_phase = fposmod(_run_phase + delta * cycle_per_second, 1.0)
-	# For an attainable stride, the support foot cancels the body's horizontal travel.
-	# At the reach limit, favour a slower cadence over perfect pinning.
-	var half_stride := minf(speed / cycle_per_second * RUN_CONTACT * 0.5, _available_x(_ground_offset(0.0)) * 0.94)
-	var near := _run_foot(_run_phase, half_stride, signf(dx))
-	var far := _run_foot(fposmod(_run_phase + 0.5, 1.0), half_stride, signf(dx))
-	_run_blend = minf(1.0, _run_blend + delta / RUN_BLEND_TIME)
-	var blend := smoothstep(0.0, 1.0, _run_blend)
-	near_offset = _run_from_near.lerp(near, blend)
-	far_offset = _run_from_far.lerp(far, blend)
+	var cycle_distance := speed / cycle_per_second
+	_run_phase = fposmod(_run_phase + absf(dx) / cycle_distance, 1.0)
+	# 跑得越快，支撑期能够覆盖的身体位移越容易超出腿长。缩短支撑期，让位移留到腾空。
+	var desired_stride := cycle_distance * RUN_CONTACT * 0.5
+	var half_stride := minf(desired_stride, _available_x(_ground_offset(0.0)) * 0.94)
+	var contact := minf(RUN_CONTACT, 2.0 * half_stride / cycle_distance)
+	# 脚抬起后可沿前后方向多摆一些，落地时收回到支撑可达范围。
+	var swing_extension := minf(desired_stride - half_stride, run_step_height * 0.65)
+	near_offset = _advance_run_foot(_near_run, near_offset, _run_phase, contact, half_stride, dx, swing_extension)
+	far_offset = _advance_run_foot(_far_run, far_offset, fposmod(_run_phase + 0.5, 1.0), contact, half_stride, dx, swing_extension)
 
-func _run_foot(phase: float, extent: float, dir: float) -> Vector2:
-	if phase < RUN_CONTACT:
-		var planted_x := dir * lerpf(extent, -extent, phase / RUN_CONTACT)
+func _advance_run_foot(foot: RunFoot, previous: Vector2, phase: float, contact: float, extent: float, dx: float, swing_extension: float) -> Vector2:
+	var prior_phase := foot.phase
+	if phase < prior_phase:
+		foot.planted = false
+		foot.swing_phase = -1.0
+	foot.phase = phase
+	var entering := prior_phase < 0.0
+	var dir := signf(dx)
+	if phase < contact and foot.swing_phase < 0.0:
+		var x := previous.x - dx
+		var y := _ground_offset(x)
+		if foot.planted or (entering and absf(previous.y - y) < 0.5):
+			# 已踩住的脚只补偿这一帧的真实位移，不跟随步幅插值。
+			if absf(x) <= _available_x(y):
+				foot.planted = true
+				return Vector2(x, y)
+		else:
+			foot.planted = true
+			return _run_foot(phase, extent, dir, contact)
+	if foot.swing_phase < 0.0:
+		# 坡面或加速令支撑脚不可达时立即抬脚，当前周期内不再落下。
+		foot.swing_phase = prior_phase if foot.planted else minf(phase, contact)
+		foot.swing_x = previous.x if foot.planted or entering else -dir * extent
+		foot.swing_lift = maxf(0.0, _ground_offset(previous.x - dx) - previous.y) if entering else 0.0
+		foot.planted = false
+	var progress := (phase - foot.swing_phase) / (1.0 - foot.swing_phase)
+	return _run_swing(foot.swing_x, dir * extent, progress, foot.swing_lift, swing_extension * dir)
+
+func _run_foot(phase: float, extent: float, dir: float, contact := RUN_CONTACT) -> Vector2:
+	if phase < contact:
+		var planted_x := dir * lerpf(extent, -extent, phase / contact)
 		return _reachable_support(Vector2(planted_x, _ground_offset(planted_x)))
-	var progress := (phase - RUN_CONTACT) / (1.0 - RUN_CONTACT)
-	var x := dir * lerpf(-extent, extent, smoothstep(0.0, 1.0, progress))
-	return Vector2(x, _ground_offset(x) - run_step_height * sin(progress * PI))
+	return _run_swing(-dir * extent, dir * extent, (phase - contact) / (1.0 - contact))
+
+func _run_swing(start_x: float, target_x: float, progress: float, start_lift := 0.0, swing_extension := 0.0) -> Vector2:
+	var x := lerpf(start_x, target_x, smoothstep(0.0, 1.0, progress))
+	var lift_factor := sin(progress * PI)
+	x -= swing_extension * sin(progress * TAU) * lift_factor
+	var lift := run_step_height * lift_factor + start_lift * (1.0 - progress)
+	return Vector2(x, _ground_offset(x) - lift)
 
 func _update_air_pose(delta: float, vertical_speed: float) -> void:
 	var landing_target := 0.0

@@ -29,6 +29,7 @@ var anchor := Vector2.ZERO          ## 躯干侧的附着点（本节点本地�
 ## 两段贴图（大腿 / 小腿）与它们的枢轴点，来自新装配系统
 var segment_textures: Array[Texture2D] = []
 var segment_pivots: Array[Vector2] = []
+var segment_scale := 1.0
 var facing := 1.0
 var show_debug := false
 
@@ -359,7 +360,7 @@ func _draw_segments() -> bool:
 		if flip:
 			pos = Vector2(px - pos.x, pos.y)
 			rot = -rot
-		draw_set_transform(pos, rot, Vector2(-1.0 if flip else 1.0, 1.0))
+		draw_set_transform(pos, rot, Vector2(-1.0 if flip else 1.0, 1.0) * segment_scale)
 		match i:
 			0:
 				draw_texture(segment_textures[0], -spec.hip)

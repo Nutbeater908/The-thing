@@ -25,14 +25,13 @@ var _rigs_by_action := {}
 var _layout = null
 var _assembly_body = null
 var _gait: GaitController = null
+var _locomotion_part: AssemblyBridge.Placed = null
 var _leg_spec: LegGeometry.Spec = null
+var _ground_mobility_defaults: Resource
 ## 按 H 切换：默认只显示肉膜，不显示器官
 var show_organs := false
 
 const FLESH_PATH := "res://art/tiles/flesh_tile.png"
-## 腿部关节方向：-1 = 反关节（膝后折），+1 = 正关节（膝前弯）
-## 当前素材按反关节设计。正关节与配套步态暂记在 docs/步态备忘.md
-const LEG_BEND := -1.0
 const SCAR_PATH := "res://art/tiles/scar_tile.png"
 const SEAM_COLOR := Color(0.227, 0.165, 0.180)     ## #3A2A2E 缝线
 const STITCH_COLOR := Color(0.788, 0.706, 0.667)   ## #C9B4AC 针脚
@@ -67,6 +66,7 @@ const PUSH_OFF_TIME := 0.08   ## 伸展完成同帧施加离地冲量。
 var _jump_phase: JumpPhase = JumpPhase.NONE
 var _jump_timer := 0.0
 var _body_offset_y := 0.0      ## 正值 = 机体下沉
+var _idle_hip_lift := 0.0
 var _launch_motor_speed := 0.0
 var _shape_node: CollisionShape2D = null
 var _torso_shape: CollisionShape2D = null
@@ -100,6 +100,7 @@ var ability_air_mobility := false           ## 预留：空中机动/冲刺
 
 
 func _ready() -> void:
+	_ground_mobility_defaults = tuning
 	hp = max_hp
 	add_to_group("creature")
 	_attack_visual.hide()
@@ -193,7 +194,7 @@ func _build_movement_shapes(body) -> void:
 	_torso_base_y = _torso_shape.position.y
 	
 	# 腿根胶囊：从髋点到脚底
-	var hip := AssemblyBridge.socket_of(body, &"hip")
+	var hip := _locomotion_part.anchor_position() if _locomotion_part != null else AssemblyBridge.socket_of(body, &"hip")
 	var leg_h := maxf(-hip.y, 44.0)
 	var capsule := _shape_node.shape as CapsuleShape2D
 	if capsule != null:
@@ -206,16 +207,21 @@ func _build_movement_shapes(body) -> void:
 
 ## 蹲下时碰撞体真的变矮（底部保持贴地），这样低矮通道能钻过去
 func _apply_crouch_shape() -> void:
+	var offset := _body_offset_y - _idle_hip_lift
 	# 腿根胶囊变矮
 	if _shape_node != null and _shape_node.shape != null:
-		var h: float = maxf(_base_shape_height - _body_offset_y, 44.0)
+		var h := maxf(_base_shape_height - offset, 44.0)
 		var capsule := _shape_node.shape as CapsuleShape2D
 		if capsule != null:
 			capsule.height = h
 		_shape_node.position.y = -h * 0.5
 	# 机身矩形跟着下沉
 	if _torso_shape != null:
-		_torso_shape.position.y = _torso_base_y + _body_offset_y
+		_torso_shape.position.y = _torso_base_y + offset
+
+
+func _pose_offset_y() -> float:
+	return _body_offset_y - _idle_hip_lift
 
 
 ## 把拼装算出的能力灌进本实例。
@@ -232,6 +238,9 @@ func apply_profile(profile: SliceBodyProfile) -> void:
 	copy.set("attack_range", profile.attack_range)
 	copy.set("attack_cooldown", profile.attack_cooldown)
 	tuning = copy
+	_ground_mobility_defaults = copy
+	if _locomotion_part != null:
+		_apply_leg_ground_mobility()
 	hp = max_hp
 
 
@@ -272,19 +281,22 @@ func request_jump() -> bool:
 ## 跳跃状态机：蓄力 → 起跳 → 空中 → 落地缓冲 → 回正
 func _update_jump(delta: float) -> void:
 	var prev_offset := _body_offset_y
+	var compression := _locomotion_part.data.leg_compression_scale if _locomotion_part != null else 1.0
+	var crouch_depth := CROUCH_DEPTH * compression
+	var land_depth := LAND_DEPTH * compression
 	match _jump_phase:
 		JumpPhase.CROUCH:
 			_jump_timer += delta
 			var t := clampf(_jump_timer / CROUCH_TIME, 0.0, 1.0)
 			# 快速下蹲（ease-out），像压液压杆
-			_body_offset_y = CROUCH_DEPTH * (1.0 - pow(1.0 - t, 2.0))
+			_body_offset_y = crouch_depth * (1.0 - pow(1.0 - t, 2.0))
 			if t >= 1.0:
 				_jump_phase = JumpPhase.PUSH_OFF
 				_jump_timer = 0.0
 
 		JumpPhase.PUSH_OFF:
 			_jump_timer = minf(_jump_timer + delta, PUSH_OFF_TIME)
-			_body_offset_y = lerpf(CROUCH_DEPTH, 0.0, smoothstep(0.0, PUSH_OFF_TIME, _jump_timer))
+			_body_offset_y = lerpf(crouch_depth, 0.0, smoothstep(0.0, PUSH_OFF_TIME, _jump_timer))
 			if not is_on_floor():
 				_body_offset_y = 0.0
 				_jump_phase = JumpPhase.NONE
@@ -308,7 +320,7 @@ func _update_jump(delta: float) -> void:
 			_jump_timer += delta
 			var t := clampf(_jump_timer / LAND_TIME, 0.0, 1.0)
 			# 先沉到底再回升：sin 曲线，中段最深
-			_body_offset_y = LAND_DEPTH * sin(t * PI)
+			_body_offset_y = land_depth * sin(t * PI)
 			if t >= 1.0:
 				_jump_phase = JumpPhase.RECOVER
 				_jump_timer = 0.0
@@ -316,7 +328,7 @@ func _update_jump(delta: float) -> void:
 		JumpPhase.RECOVER:
 			_jump_timer += delta
 			# 线性回正，避免 lerp 的指数衰减造成的突兀收尾
-			_body_offset_y = move_toward(_body_offset_y, 0.0, LAND_DEPTH / RECOVER_TIME * delta)
+			_body_offset_y = move_toward(_body_offset_y, 0.0, land_depth / RECOVER_TIME * delta)
 			if is_zero_approx(_body_offset_y):
 				_jump_phase = JumpPhase.NONE
 				_body_offset_y = 0.0
@@ -365,27 +377,28 @@ func _animate_walk(delta: float) -> void:
 	var grounded := is_on_floor()
 	
 	# 步态协调器更新双脚位置
-	if _gait != null and _leg_spec != null:
+	if _gait != null and _locomotion_part != null:
 		# direct_space_state 只在物理帧内有效，所以每帧这里刷新
 		_gait.ground_probe = get_world_2d().direct_space_state
-		var hip_local := Vector2.ZERO
-		for part in _assembly_body.parts:
-			if part.data.category == PartData.Category.LOCOMOTION:
-				hip_local = part.position
-				if part.data.anchor != null:
-					hip_local += part.data.anchor.offset
-				break
-		# 跳跃时髋点跟着机体一起下沉，脚点仍在地面 → 膝盖自动弯曲
-		hip_local.y += _body_offset_y
-		
 		# 根据 move_and_slide 后的真实位移驱动步态，不用可能仍非零的指令速度。
 		var fwd_vel := get_position_delta().x / maxf(delta, 0.0001) * facing
-		var plant_only := absf(fwd_vel) < 5.0 and _jump_phase in [JumpPhase.CROUCH, JumpPhase.PUSH_OFF, JumpPhase.LAND, JumpPhase.RECOVER]
-		_gait.run_step_height = run_step_height
+		var leg := _locomotion_part.data
+		var speed := absf(fwd_vel)
+		var plant_only := speed < 5.0 and _jump_phase in [JumpPhase.CROUCH, JumpPhase.PUSH_OFF, JumpPhase.LAND, JumpPhase.RECOVER]
 		_gait.run_enter_speed = run_enter_speed
 		_gait.run_exit_speed = minf(run_exit_speed, run_enter_speed)
 		_gait.run_max_steps_per_second = run_max_steps_per_second
-		var feet := _gait.update(delta, to_global(hip_local), fwd_vel, facing, grounded, plant_only, get_real_velocity().y)
+		var lift := leg.idle_leg_extension * (1.0 - smoothstep(0.0, 70.0, absf(fwd_vel)))
+		if not is_equal_approx(lift, _idle_hip_lift):
+			_idle_hip_lift = lift
+			_apply_crouch_shape()
+			queue_redraw()
+		var hip_local := _locomotion_part.anchor_position() + Vector2(0.0, _pose_offset_y())
+		var probe_hip := hip_local
+		if facing < 0.0:
+			probe_hip.x = _assembly_body.bounds.size.x - probe_hip.x
+		_gait.run_step_height = leg.leg_step_height if leg.leg_step_height >= 0.0 else run_step_height
+		var feet := _gait.update(delta, to_global(probe_hip), fwd_vel, facing, grounded, plant_only, get_real_velocity().y)
 		
 		# gait 输出的是相对髋点的「到脚底」距离，IK 的终点是踝点，要减去脚掌厚度
 		var foot_h: float = _leg_spec.foot_offset.y
@@ -394,9 +407,9 @@ func _animate_walk(delta: float) -> void:
 		near_target.y -= foot_h
 		far_target.y -= foot_h
 		
-		# 反关节（膝后折）。贴图结构就是这么设计的，不随朝向改变
-		var near_pts := LegIk.solve_points(hip_local, near_target, _leg_spec.upper_length, _leg_spec.lower_length, LEG_BEND)
-		var far_pts := LegIk.solve_points(hip_local, far_target, _leg_spec.upper_length, _leg_spec.lower_length, LEG_BEND)
+		var bend := float(leg.knee_bend)
+		var near_pts := LegIk.solve_points(hip_local, near_target, _leg_spec.upper_length, _leg_spec.lower_length, bend)
+		var far_pts := LegIk.solve_points(hip_local, far_target, _leg_spec.upper_length, _leg_spec.lower_length, bend)
 		# 受击区跟着近腿的 IK 点走
 		_update_hurtbox(near_pts)
 		
@@ -404,6 +417,9 @@ func _animate_walk(delta: float) -> void:
 		for rig in _rigs:
 			if rig.walk_mode:
 				rig.facing = facing
+				if not rig.externally_driven:
+					rig.animate_walk(signf(fwd_vel), absf(fwd_vel), delta, grounded)
+					continue
 				if leg_idx == 0:
 					rig._points = near_pts
 				elif leg_idx == 1:
@@ -548,8 +564,18 @@ func apply_body(body) -> void:
 	if _body != null:
 		_body.visible = false
 	_build_body_limbs(body)
+	_apply_leg_ground_mobility()
 	_build_movement_shapes(body)
 	queue_redraw()
+
+
+func _apply_leg_ground_mobility() -> void:
+	var leg := _locomotion_part.data if _locomotion_part != null else null
+	var ground := AssemblyBridge.ground_mobility(leg, _ground_mobility_defaults)
+	var effective := tuning.duplicate()
+	effective.walk_speed = ground.speed_limit
+	effective.acceleration = ground.acceleration
+	tuning = effective
 
 
 ## 按部件类型造肢体：运动件 → 腿，作业件 → 臂
@@ -557,55 +583,50 @@ func _build_body_limbs(body) -> void:
 	for r in _rigs:
 		r.queue_free()
 	_rigs.clear()
+	_rigs_by_action.clear()
 	_gait = null
 	_leg_spec = null
+	_locomotion_part = AssemblyBridge.primary_leg(body)
+	_idle_hip_lift = 0.0
 	
 	var lib := PartsLibrary.catalog()
-	var leg_part: PartData = lib.get(&"leg_standard")
-	
-	# 先读腿的几何
-	if leg_part != null:
-		_leg_spec = LegGeometry.from_part(leg_part)
-		if _leg_spec.total_length > 0.0:
-			_gait = GaitController.new()
-			_gait.ground_probe = get_world_2d().direct_space_state
-			_gait.collision_mask = collision_mask   # 地形在玩家 mask 覆盖的层里
-			_gait.excluded_body = self
-			_gait.leg_reach = _leg_spec.total_length
-			_gait.sole_offset = _leg_spec.foot_offset.y
-			_gait.run_enter_speed = run_enter_speed
-			_gait.run_exit_speed = minf(run_exit_speed, run_enter_speed)
-			_gait.run_max_steps_per_second = run_max_steps_per_second
-			# 初始化双脚位置（髋点从第一个运动部件取）
-			for part in body.parts:
-				if part.data.category == PartData.Category.LOCOMOTION:
-					var hip_local: Vector2 = part.position
-					if part.data.anchor != null:
-						hip_local += part.data.anchor.offset
-					# 髋点离地 = 弯曲后的腿长 + 脚掌厚度
-					var stand_h := _leg_spec.total_length * 0.88 + _leg_spec.foot_offset.y
-					_gait.init_stance(to_global(hip_local), stand_h)
-					break
+	if _locomotion_part != null:
+		var leg := _locomotion_part.data
+		_leg_spec = LegGeometry.from_part(leg)
+		_gait = GaitController.new()
+		_gait.collision_mask = collision_mask
+		_gait.excluded_body = self
+		_gait.leg_reach = _leg_spec.total_length
+		_gait.sole_offset = _leg_spec.foot_offset.y
+		_gait.run_enter_speed = run_enter_speed
+		_gait.run_exit_speed = minf(run_exit_speed, run_enter_speed)
+		_gait.run_max_steps_per_second = run_max_steps_per_second
+		_gait.run_step_height = run_step_height
+		if leg.leg_step_height >= 0.0:
+			_gait.step_height = leg.leg_step_height
+			_gait.run_step_height = leg.leg_step_height
+		var stand_h := _leg_spec.standing_height(leg.standing_leg_ratio)
+		_gait.init_stance(to_global(_locomotion_part.anchor_position()), stand_h)
 	
 	for part in body.parts:
 		var kind: int = part.data.category
 		if kind != PartData.Category.LOCOMOTION and kind != PartData.Category.WORK:
 			continue
-		var limb_part: PartData = lib.get(&"leg_standard") if kind == PartData.Category.LOCOMOTION else lib.get(&"arm_standard")
+		var limb_part: PartData = part.data if kind == PartData.Category.LOCOMOTION else lib.get(&"arm_standard")
 		if limb_part == null:
 			continue
 		
 		# 髋点：本件挂点在世界里的位置
-		var hip_world: Vector2 = part.position
-		if part.data.anchor != null:
-			hip_world = part.position + part.data.anchor.offset
+		var hip_world: Vector2 = part.anchor_position() if kind == PartData.Category.LOCOMOTION else part.position
+		if kind == PartData.Category.WORK and part.data.anchor != null:
+			hip_world += part.data.anchor.offset
 		
 		var rig := LimbRig.new()
 		rig.name = "Limb%d" % _rigs.size()
 		add_child(rig)
 		
 		# 腿用新几何，臂保留旧方式
-		if kind == PartData.Category.LOCOMOTION and _leg_spec != null:
+		if part == _locomotion_part:
 			var chain := LimbChainBuilder.Chain.new()
 			chain.valid = true
 			chain.base_angle_deg = 90.0
@@ -619,6 +640,7 @@ func _build_body_limbs(body) -> void:
 				chain.segments.append(seg)
 			rig.segment_textures = limb_part.segment_textures
 			rig.segment_pivots = _pivots_of(limb_part)
+			rig.segment_scale = limb_part.segment_scale
 			rig.setup(chain, _motion_for(&"attack"), hip_world)
 			rig.walk_mode = true
 			rig.externally_driven = true
@@ -634,6 +656,7 @@ func _build_body_limbs(body) -> void:
 			far.setup(chain, _motion_for(&"attack"), hip_world + Vector2(-10.0, -4.0))
 			far.segment_textures = limb_part.segment_textures
 			far.segment_pivots = _pivots_of(limb_part)
+			far.segment_scale = limb_part.segment_scale
 			far.walk_mode = true
 			far.externally_driven = true
 			far.facing = facing
@@ -647,14 +670,13 @@ func _build_body_limbs(body) -> void:
 			var chain := LimbChainBuilder.Chain.new()
 			chain.valid = true
 			var piv := _pivots_of(limb_part)
-			var tex_a: Texture2D = limb_part.segment_textures[0] if limb_part.segment_textures.size() > 0 else null
 			var tex_b: Texture2D = limb_part.segment_textures[1] if limb_part.segment_textures.size() > 1 else null
 			var seg1 := piv[1].distance_to(piv[0]) if piv.size() > 1 else 50.0
 			var seg2 := (tex_b.get_height() - piv[2].y) if tex_b != null and piv.size() > 2 else 50.0
 			for i in 2:
 				var seg := LimbChainBuilder.Segment.new()
 				seg.organ = limb_part
-				seg.length = seg1 if i == 0 else seg2
+				seg.length = (seg1 if i == 0 else seg2) * limb_part.segment_scale
 				seg.joint_min = -70.0
 				seg.joint_max = 70.0
 				seg.tip_radius = 4.0
@@ -663,6 +685,7 @@ func _build_body_limbs(body) -> void:
 			if limb_part.segment_textures.size() >= 2:
 				rig.segment_textures = limb_part.segment_textures
 				rig.segment_pivots = _pivots_of(limb_part)
+				rig.segment_scale = limb_part.segment_scale
 			rig.setup(chain, _motion_for(&"attack"), hip_world)
 			rig.walk_mode = kind == PartData.Category.LOCOMOTION
 			rig.facing = facing
@@ -708,7 +731,7 @@ func _draw_hurt_capsule(node: CollisionShape2D, col: Color) -> void:
 func _draw_parts() -> void:
 	var body_w: float = _assembly_body.bounds.size.x
 	var mirror := facing < 0.0
-	var drop := Vector2(0.0, _body_offset_y)
+	var drop := Vector2(0.0, _pose_offset_y())
 	for part in _assembly_body.parts:
 		# 姿态推进器自带旋转/镜像变换与喷焰，走独立绘制，别让通用路径再画一遍
 		if part.data.air_mobility != null:

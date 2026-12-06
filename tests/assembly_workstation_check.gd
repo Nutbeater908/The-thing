@@ -13,6 +13,9 @@ func run() -> void:
 	for i in 8: await process_frame
 	var library := PartsLibrary.catalog()
 	check(screen.visible_ids.size() == library.size(),"real parts listed")
+	var movement_button: Button = screen.get_node("%MovementTrial")
+	movement_button.pressed.emit()
+	check(current_scene == screen and screen.get_node("%Info").text.contains("先装上机身"),"movement trial explains empty assembly")
 	screen.select_part(library[&"chassis"])
 	screen.view._on_left(screen.view.size*0.5)
 	for i in 3: await process_frame
@@ -23,7 +26,7 @@ func run() -> void:
 	check(screen.view.assembly.attach(library[&"air_mobility_light"],0,&"utility_rear"),"attach thruster")
 	screen.view._record("测试装配")
 	screen.refresh_board()
-	check(screen.get_node("Layout/Middle/Stats/Body/Scroll/Groups/Movement").lines[2].contains("有效"),"air capability actual")
+	check("空中机动：有效" in screen.get_node("Layout/Middle/Stats/Body/Scroll/Groups/Movement").lines,"air capability actual")
 	var initial: Dictionary = Blueprint.to_dict(screen.view.assembly)
 	screen.view._pick_up(1)
 	check(screen.view.assembly.parts.size() == 3,"pickup removes branch temporarily")
@@ -61,5 +64,33 @@ func run() -> void:
 	check(not bad.ok,"reject unknown part")
 	screen.mode_grid = false
 	screen.update_library()
+	await check_movement_round_trip(screen, movement_button, library[&"leg_heavy"])
 	print("ASSEMBLY_WORKSTATION_CHECK ","PASS" if failures.is_empty() else "FAIL",failures)
 	quit(0 if failures.is_empty() else 1)
+
+
+func check_movement_round_trip(screen, button: Button, heavy_leg: PartData) -> void:
+	var body: Assembly = screen.current_assembly()
+	body.remove(1)
+	check(body.attach(heavy_leg, 0, &"hip"), "fit heavy leg before movement trial")
+	screen.view._record("试装重装腿")
+	var before := Blueprint.to_dict(body)
+	var journal_size: int = screen.view.journal.entries.size()
+	var saved_signature: String = screen.saved_signature
+	check(screen.dirty(), "unsaved build before movement trial")
+	button.pressed.emit()
+	var trial := current_scene
+	check(trial.scene_file_path == "res://scenes/prototypes/movement_range_2d.tscn", "footer button enters existing movement trial")
+	if trial == screen:
+		return
+	check(trial.player._locomotion_part.data == heavy_leg, "movement trial uses equipped heavy leg")
+	check(not screen.visible and screen.process_mode == Node.PROCESS_MODE_DISABLED, "original workstation suspended")
+	var escape := InputEventKey.new()
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	trial._unhandled_input(escape)
+	await process_frame
+	check(current_scene == screen and screen.visible, "Escape returns to the same workstation")
+	check(screen.view.assembly == body and Blueprint.to_dict(body) == before, "trial preserves installed parts")
+	check(screen.view.journal.entries.size() == journal_size, "trial preserves undo history")
+	check(screen.saved_signature == saved_signature and screen.dirty(), "trial preserves unsaved state")

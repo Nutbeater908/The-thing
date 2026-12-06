@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c1cogutcntuxc" path="res://scripts/arena/playable_slice.gd" id="1_root"]
 [ext_resource type="Script" uid="uid://cqpf51ngxsspq" path="res://scripts/arena/slice_player.gd" id="2_player"]
-[ext_resource type="Script" uid="uid://csxsflf4surk" path="res://scripts/arena/slice_tuning.gd" id="3_tuning"]
+[ext_resource type="Resource" path="res://resources/arena/slice_movement_tuning.tres" id="3_tuning"]
 [ext_resource type="PackedScene" path="res://scenes/arena/slice_terrain.tscn" id="4_terrain"]
 [ext_resource type="Script" uid="uid://b6q8xank3dxd5" path="res://scripts/arena/enemy.gd" id="5_enemy"]
 [ext_resource type="Resource" path="res://resources/enemies/grunt.tres" id="6_grunt"]
@@ -14,12 +14,6 @@ size = Vector2(1050, 350)
 
 [sub_resource type="RectangleShape2D" id="BlockShape"]
 size = Vector2(26, 28)
-
-[sub_resource type="Resource" id="Tuning"]
-script = ExtResource("3_tuning")
-walk_speed = 1000.0
-acceleration = 3000.0
-jump_speed = 600.0
 
 [sub_resource type="CapsuleShape2D" id="PlayerShape"]
 radius = 18.0
@@ -75,7 +69,7 @@ floor_snap_length = 8.0
 safe_margin = 0.2
 script = ExtResource("2_player")
 run_step_height = 60.0
-tuning = SubResource("Tuning")
+tuning = ExtResource("3_tuning")
 
 [node name="Shape" type="CollisionShape2D" parent="Player" unique_id=1133376218]
 position = Vector2(0, -50)

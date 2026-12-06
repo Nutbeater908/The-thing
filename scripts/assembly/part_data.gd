@@ -4,10 +4,16 @@ extends Resource
 
 ## WORK = 作业件（机械臂这类占格部件）；TOOL = 末端工具（不占格，绑在工具口上）
 enum Category { FRAME, CORE, LOCOMOTION, WORK, UTILITY, TOOL }
+enum KneeBend { REAR = -1, FORWARD = 1 }
 
 @export var id: StringName
 @export var display_name := ""
 @export var category := Category.FRAME
+## 仅用于展示；留空时显示大类名称，不参与安装兼容判断。
+@export var subtype_name := ""
+## 简介留空时明确显示未配置，不自动编造性能说明。
+@export_multiline var description := ""
+@export var subtype_icon: Texture2D
 ## 尺寸（世界像素），左上角为原点
 @export var size := Vector2(32, 32)
 ## 只有根部件（机身）为 true，且全机唯一
@@ -31,6 +37,12 @@ enum Category { FRAME, CORE, LOCOMOTION, WORK, UTILITY, TOOL }
 ## 末端工具的长度（链尾那一节，世界像素）
 @export var reach := 0.0
 
+@export_group("地面机动")
+## 主运动件的最高地面速度（px/s）。负值沿用场景。
+@export_range(-1.0, 2000.0, 1.0, "or_greater") var ground_speed_limit := -1.0
+## 主运动件的地面加速度（px/s²）。负值沿用场景。
+@export_range(-1.0, 6000.0, 1.0, "or_greater") var ground_acceleration := -1.0
+
 @export_group("空中机动")
 ## 引用 AirMobilitySpec；为空时不提供能力。
 @export var air_mobility: Resource
@@ -40,6 +52,16 @@ enum Category { FRAME, CORE, LOCOMOTION, WORK, UTILITY, TOOL }
 @export var segment_textures: Array[Texture2D] = []
 ## 每段两个枢轴点（相对该段贴图左上角）：[pivot_in, pivot_out, ...]
 @export var segment_pivots: Array[Vector2] = []
+## 将分段贴图和枢轴之间的距离一起换算为世界尺寸。
+@export_range(0.5, 2.0, 0.01) var segment_scale := 1.0
+
+@export_group("腿部步态")
+@export var knee_bend := KneeBend.REAR
+@export_range(0.5, 0.985, 0.001) var standing_leg_ratio := 0.88
+@export_range(0.0, 10.0, 0.5) var idle_leg_extension := 0.0
+@export_range(0.0, 1.0, 0.01) var leg_compression_scale := 1.0
+## 负数保留步态协调器与场景各自的抬脚高度。
+@export_range(-1.0, 120.0, 1.0) var leg_step_height := -1.0
 
 @export_group("表现")
 @export var texture: Texture2D

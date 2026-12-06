@@ -1,53 +1,56 @@
-[gd_resource type="Theme" format=3]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/text_normal.tres" id="normal"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/text_hover.tres" id="hover"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/text_pressed.tres" id="pressed"]
+[gd_resource type="Theme" format=3 uid="uid://r1urmwf0vjfi"]
+
 [ext_resource type="StyleBox" path="res://resources/ui/workstation/text_disabled.tres" id="disabled"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/panel.tres" id="panel"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/nested.tres" id="nested"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/text_hover.tres" id="hover"]
 [ext_resource type="StyleBox" path="res://resources/ui/workstation/input.tres" id="input"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/tooltip.tres" id="tooltip"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/nested.tres" id="nested"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/text_normal.tres" id="normal"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/panel.tres" id="panel"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/text_pressed.tres" id="pressed"]
 [ext_resource type="StyleBox" path="res://resources/ui/workstation/primary.tres" id="primary"]
 [ext_resource type="StyleBox" path="res://resources/ui/workstation/primary_hover.tres" id="primary_hover"]
-
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/square_normal.tres" id="square_normal"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/square_hover.tres" id="square_hover"]
-[ext_resource type="StyleBox" path="res://resources/ui/workstation/square_pressed.tres" id="square_pressed"]
 [ext_resource type="StyleBox" path="res://resources/ui/workstation/square_disabled.tres" id="square_disabled"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/square_hover.tres" id="square_hover"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/square_normal.tres" id="square_normal"]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/square_pressed.tres" id="square_pressed"]
 
-[sub_resource type="SystemFont" id="Font"]
-font_names = PackedStringArray("Microsoft YaHei", "Noto Sans CJK SC", "sans-serif")
 [sub_resource type="StyleBoxFlat" id="Focus"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 1
-border_width_right = 1
 border_width_top = 1
+border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.65, 0.47, 0.28, 1)
+
+[sub_resource type="SystemFont" id="Font"]
+font_names = PackedStringArray("Microsoft YaHei", "Noto Sans CJK SC", "sans-serif")
+
 [resource]
 default_font = SubResource("Font")
 default_font_size = 14
-Label/colors/font_color = Color(0.78, 0.77, 0.73, 1)
 Button/colors/font_color = Color(0.83, 0.81, 0.76, 1)
 Button/colors/font_hover_color = Color(0.95, 0.83, 0.64, 1)
-Button/styles/focus = SubResource("Focus")
-LineEdit/styles/normal = ExtResource("input")
-LineEdit/styles/focus = SubResource("Focus")
-PanelContainer/styles/panel = ExtResource("panel")
-PopupPanel/styles/panel = ExtResource("tooltip")
-PrimaryButton/base_type = &"Button"
-PrimaryButton/styles/normal = ExtResource("primary")
-PrimaryButton/styles/hover = ExtResource("primary_hover")
-IconButton/base_type = &"Button"
-IconButton/styles/normal = ExtResource("square_normal")
-IconButton/styles/hover = ExtResource("square_hover")
-IconButton/styles/pressed = ExtResource("square_pressed")
-IconButton/styles/disabled = ExtResource("square_disabled")
-Button/styles/normal = ExtResource("normal")
-OptionButton/styles/normal = ExtResource("normal")
-Button/styles/hover = ExtResource("hover")
-OptionButton/styles/hover = ExtResource("hover")
-Button/styles/pressed = ExtResource("pressed")
-OptionButton/styles/pressed = ExtResource("pressed")
 Button/styles/disabled = ExtResource("disabled")
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = ExtResource("hover")
+Button/styles/normal = ExtResource("normal")
+Button/styles/pressed = ExtResource("pressed")
+IconButton/base_type = &"Button"
+IconButton/styles/disabled = ExtResource("square_disabled")
+IconButton/styles/hover = ExtResource("square_hover")
+IconButton/styles/normal = ExtResource("square_normal")
+IconButton/styles/pressed = ExtResource("square_pressed")
+Label/colors/font_color = Color(0.78, 0.77, 0.73, 1)
+LineEdit/styles/focus = SubResource("Focus")
+LineEdit/styles/normal = ExtResource("input")
 OptionButton/styles/disabled = ExtResource("disabled")
+OptionButton/styles/hover = ExtResource("hover")
+OptionButton/styles/normal = ExtResource("normal")
+OptionButton/styles/pressed = ExtResource("pressed")
+PanelContainer/styles/panel = ExtResource("panel")
+PopupPanel/styles/panel = ExtResource("nested")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/styles/hover = ExtResource("primary_hover")
+PrimaryButton/styles/normal = ExtResource("primary")
+TooltipLabel/colors/font_color = Color(0.78, 0.77, 0.73, 1)
+TooltipPanel/styles/panel = ExtResource("nested")

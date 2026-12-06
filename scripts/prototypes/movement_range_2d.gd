@@ -37,7 +37,9 @@ func _setup_shooting_trial() -> void:
 func _physics_process(_delta: float) -> void:
 	if player.global_position.y > 1600.0:
 		respawn_at(checkpoint_index)
-	$HUD/Margin/Box/Status.text = "区段 %d/%d：%s | X %.0f | 速度 %.0f | %s | 跑姿抬脚 %.0fpx" % [checkpoint_index+1,checkpoints.size(),checkpoints[checkpoint_index].name,player.position.x,absf(player.velocity.x),"跑" if player._gait != null and player._gait.running else "走",player.run_step_height]
+	var gait: GaitController = player._gait
+	var run_lift: float = gait.run_step_height if gait != null else player.run_step_height
+	$HUD/Margin/Box/Status.text = "区段 %d/%d：%s | X %.0f | 速度 %.0f | %s | 跑姿抬脚 %.0fpx" % [checkpoint_index+1,checkpoints.size(),checkpoints[checkpoint_index].name,player.position.x,absf(player.velocity.x),"跑" if gait != null and gait.running else "走",run_lift]
 
 func respawn_at(index: int) -> void:
 	checkpoint_index = wrapi(index,0,checkpoints.size())
