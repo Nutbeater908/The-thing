@@ -3,7 +3,9 @@ extends TextureRect
 var _leg_pose: LegGeometry.Preview
 
 
-func set_part(part: PartData) -> bool:
+func set_part(part: PartData, palette: AssemblyPalette = null) -> bool:
+	if palette != null:
+		part = palette.part(part)
 	texture = part.texture
 	_leg_pose = null if texture != null else LegGeometry.make_preview(part)
 	if texture == null and _leg_pose == null and not part.segment_textures.is_empty():

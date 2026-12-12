@@ -1,5 +1,6 @@
 extends SceneTree
 const Store = preload("res://scripts/ui/workstation_store.gd")
+const WorkstationView = preload("res://scripts/ui/workstation_assembly_view.gd")
 var failures: Array[String] = []
 func _initialize() -> void:
 	run.call_deferred()
@@ -16,12 +17,14 @@ func run() -> void:
 	var movement_button: Button = screen.get_node("%MovementTrial")
 	movement_button.pressed.emit()
 	check(current_scene == screen and screen.get_node("%Info").text.contains("先装上机身"),"movement trial explains empty assembly")
+	screen.view._on_left(screen.view.size * 0.5)
+	check(screen.view.assembly.parts.is_empty() and not screen.view._menu.visible, "empty workspace click leaves the board alone")
 	screen.select_part(library[&"chassis"])
 	screen.view._on_left(screen.view.size*0.5)
 	for i in 3: await process_frame
 	check(screen.view.assembly.parts.size() == 1,"place chassis")
 	check(screen.dirty(),"dirty after assembly")
-	check(screen.view.assembly.attach(library[&"leg_standard"],0,&"hip"),"attach leg")
+	check_socket_clicks(screen.view, library[&"chassis"], library[&"leg_standard"])
 	check(screen.view.assembly.attach(library[&"power_core"],0,&"bay_power"),"attach power")
 	check(screen.view.assembly.attach(library[&"air_mobility_light"],0,&"utility_rear"),"attach thruster")
 	screen.view._record("测试装配")
@@ -65,8 +68,37 @@ func run() -> void:
 	screen.mode_grid = false
 	screen.update_library()
 	await check_movement_round_trip(screen, movement_button, library[&"leg_heavy"])
+	var rifle: PartData = library.get(&"rifle_shoulder")
+	check(rifle != null, "library includes the combined shoulder rifle")
+	if rifle != null:
+		var assembly: Assembly = screen.current_assembly()
+		var shoulder := assembly.socket_position(0, &"shoulder")
+		var mouse: Vector2 = screen.view.world_to_screen(shoulder)
+		screen.select_part(rifle)
+		screen.view._update_held(mouse)
+		screen.view._on_left(mouse)
+		check(assembly.is_socket_used(0, &"shoulder"), "workstation fits the combined rifle on the shoulder")
+		var saved := Blueprint.to_dict(assembly)
+		var decoded := Store.decode({"blueprint": saved}, library)
+		check(decoded.ok and Blueprint.to_dict(decoded.assembly) == saved, "combined rifle saves as one part")
 	print("ASSEMBLY_WORKSTATION_CHECK ","PASS" if failures.is_empty() else "FAIL",failures)
 	quit(0 if failures.is_empty() else 1)
+
+
+func check_socket_clicks(view: WorkstationView, chassis: PartData, leg: PartData) -> void:
+	var center := view.assembly.rect_of(0).get_center()
+	view._on_left(view.world_to_screen(center))
+	check(view.held == chassis and view.assembly.parts.is_empty(), "clicking the chassis away from sockets picks it up")
+	view.cancel_pending()
+
+	var hip := view.assembly.socket_position(0, &"hip")
+	view._on_left(view.world_to_screen(hip))
+	var menu_id := view._menu_parts.find(leg)
+	check(view._menu.visible and menu_id >= 0, "clicking the hip opens a compatible parts menu")
+	if menu_id >= 0:
+		view._menu.id_pressed.emit(menu_id)
+	view._menu.hide()
+	check(view.assembly.is_socket_used(0, &"hip"), "selecting a part in the socket menu installs it")
 
 
 func check_movement_round_trip(screen, button: Button, heavy_leg: PartData) -> void:

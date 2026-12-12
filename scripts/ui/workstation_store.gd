@@ -51,4 +51,5 @@ static func decode(config: Dictionary, library: Dictionary) -> Dictionary:
 			var tool: PartData = library.get(StringName(tool_id))
 			if tool == null or not assembly.bind_tool(assembly.parts.size()-1,tool):
 				return {"ok":false,"error":"工具连接无效"}
+	assembly.palette.restore(bp.get("paint"))
 	return {"ok":true,"assembly":assembly}

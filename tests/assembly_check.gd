@@ -116,7 +116,7 @@ func _run() -> void:
 
 	# 真实资源
 	var lib := PartsLibrary.catalog()
-	check(lib.size() == 11, "library loads 11 parts (got %d)" % lib.size())
+	check(lib.size() == 12, "library loads 12 parts (got %d)" % lib.size())
 	var expect := {
 		&"chassis": {"root": true, "tool": false},
 		&"arm_standard": {"root": false, "tool": false},
@@ -128,6 +128,7 @@ func _run() -> void:
 		&"armor_plate": {"root": false, "tool": false},
 		&"air_mobility_light": {"root": false, "tool": false},
 		&"claw_tool": {"root": false, "tool": true},
+		&"rifle_shoulder": {"root": false, "tool": false},
 	}
 	for id in expect:
 		var p: PartData = lib.get(id)
@@ -138,5 +139,20 @@ func _run() -> void:
 		check(p.is_tool_part() == expect[id]["tool"], "%s tool flag" % id)
 		check(p.audit().is_empty(), "%s audit clean: %s" % [id, str(p.audit())])
 
+	var rifle: PartData = lib.get(&"rifle_shoulder")
+	if rifle != null:
+		var mount := Assembly.new()
+		mount.add_root(lib[&"chassis"], Vector2(24, 40))
+		var wrong_socket := mount.socket_position(0, &"hip")
+		check(mount.find_snap(rifle, 0, wrong_socket, 8.0).is_empty(), "rifle does not snap to hip")
+		check(not mount.attach(rifle, 0, &"hip"), "rifle rejects hip")
+		var shoulder := mount.socket_position(0, &"shoulder")
+		check(mount.find_snap(rifle, 0, shoulder, 8.0).get("socket") == &"shoulder", "rifle snaps to shoulder")
+		check(mount.attach(rifle, 0, &"shoulder"), "rifle attaches at shoulder")
+		check(not mount.attach(rifle, 0, &"shoulder"), "rifle occupies one shoulder socket")
+		if mount.parts.size() == 2:
+			check(mount.parts[1].position + rifle.anchor.offset == shoulder, "combined image anchor meets shoulder")
+			check(rifle.sockets.is_empty() and mount.children(1).is_empty(), "mounted rifle is one inseparable part")
+			check(rifle.texture != null and rifle.texture.get_size() == rifle.size, "combined sprite covers the part")
 	print("ASSEMBLY_CHECK ", "PASS" if errors.is_empty() else "FAIL", " failures=", errors)
 	quit(0 if errors.is_empty() else 1)

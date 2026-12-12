@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/assembly/part_data.gd" id="1_p"]
 [ext_resource type="Script" path="res://scripts/assembly/socket_data.gd" id="2_s"]
-[ext_resource type="Texture2D" path="res://art/parts/chassis_scout.png" id="3_tex"]
+[ext_resource type="Texture2D" path="res://art/parts/chassis_scout_refit_2x.png" id="3_tex"]
 
 [sub_resource type="Resource" id="s_neck"]
 script = ExtResource("2_s")
@@ -55,4 +55,5 @@ power = 0.0
 cost = 60
 color = Color(0.55, 0.58, 0.63, 1)
 texture = ExtResource("3_tex")
+texture_draw_size = Vector2(128, 192)
 texture_offset = Vector2(-19, 0)

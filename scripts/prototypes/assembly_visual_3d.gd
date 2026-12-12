@@ -9,6 +9,7 @@ var restore_materials: Array[ShaderMaterial] = []
 
 static func snapshot(source: Assembly) -> Assembly:
 	var out := Assembly.new()
+	out.palette.select(source.palette.preset_index, source.palette.strength)
 	for original in source.parts:
 		var part := Assembly.Part.new()
 		part.data = original.data
@@ -30,7 +31,7 @@ func prepare(assembly: Assembly) -> void:
 	var root_pos: Vector2 = assembly.parts[root].position
 	for index in assembly.parts.size():
 		var part := assembly.parts[index]
-		var d: PartData = part.data
+		var d: PartData = assembly.palette.part(part.data)
 		var origin: Vector2 = part.position - root_pos
 		var rotation := part.rotation
 		if d.category == PartData.Category.LOCOMOTION and rotation == 0:
@@ -40,9 +41,9 @@ func prepare(assembly: Assembly) -> void:
 			var ankle := knee + d.socket(&"pivot_ankle_s").offset - d.socket(&"pivot_ankle_f").offset
 			var offsets := [Vector2.ZERO, knee, ankle]
 			for i in 3:
-				_add(index, d.segment_textures[i], origin, offsets[i], rotation, d.color, d.size)
+				_add(index, d.segment_textures[i], origin, offsets[i], rotation, d.color, d.segment_textures[i].get_size() if d.segment_textures[i] != null else d.size)
 		else:
-			_add(index, d.texture, origin, d.texture_offset, rotation, d.color, d.size)
+			_add(index, d.texture, origin, d.texture_offset, rotation, d.color, d.draw_size())
 		if part.tool != null:
 			var mount: SocketData = null
 			for socket in d.sockets:
@@ -50,7 +51,8 @@ func prepare(assembly: Assembly) -> void:
 					mount = socket
 					break
 			if mount != null:
-				_add(index, part.tool.texture, origin, mount.offset + part.tool.texture_offset, rotation, part.tool.color, part.tool.size)
+				var tool: PartData = assembly.palette.part(part.tool)
+				_add(index, tool.texture, origin, mount.offset + tool.texture_offset, rotation, tool.color, tool.draw_size())
 	var first := true
 	for entry in entries:
 		var transform: Transform2D = entry.transform
@@ -69,10 +71,10 @@ func _has_leg_pivots(d: PartData) -> bool:
 			return false
 	return true
 
-func _add(index: int, texture: Texture2D, origin: Vector2, offset: Vector2, rotation: int, tint: Color, fallback_size: Vector2) -> void:
+func _add(index: int, texture: Texture2D, origin: Vector2, offset: Vector2, rotation: int, tint: Color, draw_size: Vector2) -> void:
 	var angle := rotation * PI * 0.5
 	var transform := Transform2D(angle, origin + offset.rotated(angle))
-	entries.append({"part": index, "texture": texture, "transform": transform, "size": texture.get_size() if texture != null else fallback_size, "color": tint})
+	entries.append({"part": index, "texture": texture, "transform": transform, "size": draw_size, "color": tint})
 
 func build() -> void:
 	var reference := Vector2(pixel_bounds.get_center().x, pixel_bounds.end.y)

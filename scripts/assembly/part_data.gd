@@ -23,11 +23,14 @@ enum KneeBend { REAR = -1, FORWARD = 1 }
 
 ## 挂到父件上的接口；根部件留空
 @export var anchor: SocketData
+## 留空时沿用接口类型和朝向匹配；可指定唯一允许的父接口。
+@export var required_parent_socket: StringName
 ## 子件能接的位置
 @export var sockets: Array[SocketData] = []
 
 @export_group("数值")
-@export var mass := 1.0
+## 整机机动负载包含所有已安装部件和工具的质量。
+@export_range(0.0, 100.0, 0.1, "or_greater") var mass := 1.0
 @export var max_hp := 10.0
 ## 正数供能，负数耗能
 @export var power := 0.0
@@ -42,6 +45,21 @@ enum KneeBend { REAR = -1, FORWARD = 1 }
 @export_range(-1.0, 2000.0, 1.0, "or_greater") var ground_speed_limit := -1.0
 ## 主运动件的地面加速度（px/s²）。负值沿用场景。
 @export_range(-1.0, 6000.0, 1.0, "or_greater") var ground_acceleration := -1.0
+
+## 满速到停稳的基础时间（秒），也决定反向制动。0 在下一物理帧停稳。
+@export_range(0.0, 0.5, 0.005, "suffix:s") var ground_inertia := 0.065
+
+@export_group("跳跃")
+## 起跳纵向速度（px/s）。0 禁止跳跃，负值沿用场景。
+@export_range(-1.0, 1200.0, 1.0, "or_greater", "suffix:px/s") var jump_speed := -1.0
+@export_range(0.1, 5.0, 0.05) var jump_rise_gravity_scale := 1.0
+@export_range(0.1, 5.0, 0.05) var jump_fall_gravity_scale := 1.0
+@export var jump_can_turn_in_air := true
+## 以下只控制离地后收腿、触地前伸腿的姿势。
+@export_range(0.01, 0.4, 0.01, "suffix:s") var jump_pose_settle_time := 0.12
+@export_range(0.0, 40.0, 0.5, "suffix:px") var jump_pose_shorten := 10.0
+@export_range(0.01, 0.4, 0.01, "suffix:s") var jump_pose_landing_lead := 0.13
+@export_range(0.01, 0.4, 0.01, "suffix:s") var jump_pose_landing_blend_time := 0.06
 
 @export_group("空中机动")
 ## 引用 AirMobilitySpec；为空时不提供能力。
@@ -59,15 +77,39 @@ enum KneeBend { REAR = -1, FORWARD = 1 }
 @export var knee_bend := KneeBend.REAR
 @export_range(0.5, 0.985, 0.001) var standing_leg_ratio := 0.88
 @export_range(0.0, 10.0, 0.5) var idle_leg_extension := 0.0
-@export_range(0.0, 1.0, 0.01) var leg_compression_scale := 1.0
 ## 负数保留步态协调器与场景各自的抬脚高度。
 @export_range(-1.0, 120.0, 1.0) var leg_step_height := -1.0
 
+@export_group("远程武器")
+@export var ranged_weapon: RangedWeaponData
+## 0 表示固定贴图；大于 0 时整张贴图绕安装锚点俯仰。
+@export_range(0.0, 89.0, 1.0) var mounted_pitch_limit_deg := 0.0
+## 枪口相对安装锚点的贴图像素偏移，按右向侧视标定。
+@export var mounted_muzzle_offset := Vector2.ZERO
+
 @export_group("表现")
 @export var texture: Texture2D
+## 可选涂装遮罩。红通道为外壳，绿通道为标识。
+@export var paint_mask: Texture2D
+## 分段遮罩的下标与 segment_textures 对应。
+@export var segment_paint_masks: Array[Texture2D] = []
+## 画到世界中的尺寸。为零时使用贴图尺寸。
+@export var texture_draw_size := Vector2.ZERO
 ## 贴图相对部件左上角的偏移（内容外面有透明边时用负数）
 @export var texture_offset := Vector2.ZERO
 @export var color := Color(0.55, 0.58, 0.63)
+
+
+func draw_size() -> Vector2:
+	if texture_draw_size.x > 0.0 and texture_draw_size.y > 0.0:
+		return texture_draw_size
+	return texture.get_size() if texture != null else size
+
+
+func accepts_parent_socket(parent_socket: SocketData) -> bool:
+	if anchor == null or parent_socket == null or anchor.kind != parent_socket.kind:
+		return false
+	return required_parent_socket == &"" or parent_socket.uid == required_parent_socket
 
 
 func socket(uid: StringName) -> SocketData:

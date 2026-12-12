@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="PartData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/assembly/part_data.gd" id="1_part"]
+[ext_resource type="Script" path="res://scripts/assembly/socket_data.gd" id="2_socket"]
+[ext_resource type="Texture2D" path="res://art/parts/rifle_shoulder.png" id="3_texture"]
+
+[ext_resource type="Script" path="res://scripts/assembly/ranged_weapon_data.gd" id="4_weapon"]
+
+[sub_resource type="Resource" id="WeaponData"]
+script = ExtResource("4_weapon")
+ammunition_label = "7.62×54R"
+fire_mode = 1
+rounds_per_minute = 650.0
+base_spread_deg = 0.15
+movement_spread_deg = 0.16
+airborne_spread_deg = 0.24
+spread_per_shot_deg = 0.07
+max_burst_spread_deg = 0.28
+spread_recovery_delay = 0.11
+spread_recovery_seconds = 0.22
+pitch_per_shot_deg = 0.14
+max_recoil_pitch_deg = 0.5
+pitch_recovery_seconds = 0.24
+barrel_sway_max_deg = 0.6
+barrel_sway_frequency_hz = 3.2
+mount_slide_per_shot_px = 3.0
+max_mount_slide_px = 6.0
+mount_slide_recovery_seconds = 0.085
+body_recoil_speed = 0.0
+airborne_body_recoil_multiplier = 1.25
+range_px = 2500.0
+effective_range_px = 1550.0
+min_range_damage_multiplier = 0.45
+shot_damage_scale = 1.0
+magazine_capacity = 10
+reload_seconds = 2.4
+
+[sub_resource type="Resource" id="ShoulderAnchor"]
+script = ExtResource("2_socket")
+uid = &"root"
+offset = Vector2(23, 24)
+dir = Vector2i(-1, 0)
+
+[resource]
+script = ExtResource("1_part")
+id = &"rifle_shoulder"
+display_name = "T-R75 实验挂载步枪"
+category = 3
+subtype_name = "肩挂武器"
+description = "装有固定转接座和配重的实验型全自动步枪。整件安装在机身肩部，占用一个肩部结构口。"
+size = Vector2(186, 50)
+anchor = SubResource("ShoulderAnchor")
+required_parent_socket = &"shoulder"
+mass = 5.0
+power = 0.0
+ranged_weapon = SubResource("WeaponData")
+mounted_pitch_limit_deg = 70.0
+mounted_muzzle_offset = Vector2(161, 9)
+texture = ExtResource("3_texture")

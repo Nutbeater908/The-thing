@@ -26,6 +26,10 @@ const RUN_CONTACT := 0.43
 const AIR_SETTLE_TIME := 0.12
 const AIR_MID_SHORTEN := 10.0
 const AIR_LAND_LEAD := 0.13
+var air_settle_time := AIR_SETTLE_TIME
+var air_mid_shorten := AIR_MID_SHORTEN
+var air_land_lead := AIR_LAND_LEAD
+var air_land_blend_time := 0.06
 var _run_phase := 0.0
 class RunFoot:
 	var phase := -1.0
@@ -277,14 +281,14 @@ func _update_air_pose(delta: float, vertical_speed: float) -> void:
 		if not hit.is_empty():
 			var floor_distance: float = hit["position"].y - _hip.y - stand_height
 			var t := maxf(0.0, floor_distance) / vertical_speed
-			landing_target = 1.0 - smoothstep(0.0, AIR_LAND_LEAD, t)
-	_air_landing_blend = move_toward(_air_landing_blend, landing_target, delta / 0.06)
-	var settle := smoothstep(0.0, AIR_SETTLE_TIME, _air_elapsed)
+			landing_target = 1.0 - smoothstep(0.0, air_land_lead, t)
+	_air_landing_blend = move_toward(_air_landing_blend, landing_target, delta / air_land_blend_time)
+	var settle := smoothstep(0.0, air_settle_time, _air_elapsed)
 	near_offset = _air_foot(_air_from_near, settle)
 	far_offset = _air_foot(_air_from_far, settle)
 
 func _air_foot(launch: Vector2, settle: float) -> Vector2:
-	var middle := Vector2(0.0, stand_height - AIR_MID_SHORTEN)
+	var middle := Vector2(0.0, stand_height - air_mid_shorten)
 	var foot := launch.lerp(middle, settle).lerp(Vector2(middle.x, stand_height), _air_landing_blend)
 	if _air_landing_blend > 0.0:
 		var hit := _probe_floor(foot.x)

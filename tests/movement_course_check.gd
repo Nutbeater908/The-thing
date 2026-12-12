@@ -48,18 +48,10 @@ func run() -> void:
 	var foot: Vector2 = h._run_foot(h.RUN_CONTACT+(1-h.RUN_CONTACT)*0.5,20,1)
 	check(absf(h._ground_offset(foot.x)-foot.y-60)<0.01,"independent run lift parameter")
 	check(p.request_jump(),"running jump accepted")
-	var moving_during_push := false
-	var left_floor := false
-	for i in 35:
-		await physics_frame
-		if p._jump_phase == p.JumpPhase.CROUCH or p._jump_phase == p.JumpPhase.PUSH_OFF:
-			moving_during_push = moving_during_push or p._gait.running
-		if not p.is_on_floor():
-			left_floor = true
-			break
-	check(moving_during_push and left_floor,"running feet do not freeze through charge and takeoff")
+	await physics_frame
+	check(not p.is_on_floor() and p.motor_speed > 250.0,"running jump leaves on the first tick and carries horizontal motion")
 	room.respawn_at(6)
-	check(p._body_offset_y == 0 and not p._gait.running,"reset clears jump and run state")
+	check(not p.jump_requested and p.vertical_speed == 0.0 and not p._gait.running,"reset clears jump and run state")
 	room.return_to_build()
 	await process_frame
 	check(current_scene == screen and screen.current_assembly() == assembly,"course returns original assembly")

@@ -208,8 +208,6 @@ func _physics_process(_delta: float) -> void:
 		try_finish()
 
 ## 原有垂直跟随保留；只有横版射击试验允许横向推镜。
-const CAMERA_CROUCH_FOLLOW := 0.15
-
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
@@ -226,8 +224,7 @@ func _update_camera_view(delta: float, screen_x: float, observing: bool) -> void
 	var center_y := 0.0
 	if player._layout != null:
 		center_y = -(player._layout.leg_drop + player._layout.bounds.size.y) * 0.5
-	var drop: float = player._body_offset_y * CAMERA_CROUCH_FOLLOW
-	var anchor: Vector2 = player.global_position + Vector2(0, center_y + drop)
+	var anchor: Vector2 = player.global_position + Vector2(0, center_y)
 	if not horizontal_shooting_trial:
 		camera.global_position = anchor
 		return

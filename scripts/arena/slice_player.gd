@@ -24,10 +24,17 @@ var _rigs: Array[LimbRig] = []
 var _rigs_by_action := {}
 var _layout = null
 var _assembly_body = null
+var _body_mirror_x := 0.0
+var _aimed_mount: AssemblyBridge.Placed
+var _mounted_pitch := 0.0
+var _mounted_recoil_pitch := 0.0
+var _mounted_recoil_slide := 0.0
+
+const AIM_TURN_DEAD_ZONE := 6.0
 var _gait: GaitController = null
 var _locomotion_part: AssemblyBridge.Placed = null
 var _leg_spec: LegGeometry.Spec = null
-var _ground_mobility_defaults: Resource
+var _mobility_defaults: Resource
 ## 按 H 切换：默认只显示肉膜，不显示器官
 var show_organs := false
 
@@ -46,16 +53,7 @@ static var _flesh_loaded := false
 static var _scar_texture: Texture2D
 static var _scar_loaded := false
 
-# ---------------------------------------------------------------- 跳跃
-
-enum JumpPhase { NONE, CROUCH, PUSH_OFF, AIRBORNE, LAND, RECOVER }
-
-const CROUCH_TIME := 0.20      ## 蓄力时长
-const CROUCH_DEPTH := 20.0     ## 蓄力下沉（受腿长余量限制，最大 22）
-const LAND_TIME := 0.18        ## 落地缓冲时长
-const LAND_DEPTH := 20.0       ## 落地下沉（同上，超过 22 会让 IK 夹死）
-const RECOVER_TIME := 0.14     ## 回正时长
-const PUSH_OFF_TIME := 0.08   ## 伸展完成同帧施加离地冲量。
+# ---------------------------------------------------------------- 步态与髋高
 
 @export_group("走跑步态")
 @export_range(1.0, 1200.0, 1.0) var run_enter_speed := 250.0
@@ -63,16 +61,11 @@ const PUSH_OFF_TIME := 0.08   ## 伸展完成同帧施加离地冲量。
 @export_range(0.5, 8.0, 0.1) var run_max_steps_per_second := 3.8
 @export_range(0.0, 120.0, 1.0) var run_step_height := 48.0
 
-var _jump_phase: JumpPhase = JumpPhase.NONE
-var _jump_timer := 0.0
-var _body_offset_y := 0.0      ## 正值 = 机体下沉
 var _idle_hip_lift := 0.0
-var _launch_motor_speed := 0.0
 var _shape_node: CollisionShape2D = null
 var _torso_shape: CollisionShape2D = null
 var _torso_base_y := 0.0
 var _base_shape_height := 100.0
-var _base_shape_center := -50.0
 
 # ---------------------------------------------------------------- 受击部位
 # 固定分区：机体 / 大腿 / 小腿。左右腿是同一个部件，判定只跟近腿。
@@ -91,25 +84,20 @@ var _hurt_thigh: CollisionShape2D = null
 var _hurt_shin: CollisionShape2D = null
 
 # ---------------------------------------------------------------- 运动能力
-# 现在是默认值；以后接机体属性时按机体覆盖这几项即可。
-# 例如重型机体把 ability_turn_in_air 设为 false，或开启 ability_air_mobility。
-var ability_turn_while_crouching := false   ## 蓄力时能否转身
-var ability_turn_in_air := true             ## 空中能否转身
-var ability_move_in_air := false            ## 空中能否改变速度
-var ability_air_mobility := false           ## 预留：空中机动/冲刺
+var ability_turn_in_air := true
+var ability_move_in_air := false
 
 
 func _ready() -> void:
-	_ground_mobility_defaults = tuning
+	_mobility_defaults = tuning
 	hp = max_hp
 	add_to_group("creature")
 	_attack_visual.hide()
-	# 碰撞体要随蹲下变矮，必须独占一份，不能改到共享的 sub_resource
+	# 按装配和站姿调整尺寸，必须独占一份碰撞体。
 	_shape_node = get_node_or_null("Shape") as CollisionShape2D
 	if _shape_node != null and _shape_node.shape != null:
 		_shape_node.shape = _shape_node.shape.duplicate()
 		_base_shape_height = _shape_node.shape.height
-		_base_shape_center = _shape_node.position.y
 	# 机身矩形：新装配系统的机身尺寸各异，进入关卡时按 bounds 生成
 	_torso_shape = CollisionShape2D.new()
 	_torso_shape.name = "TorsoShape"
@@ -156,9 +144,9 @@ func _update_hurtbox(near_pts: Array[Vector2]) -> void:
 		_hurt_torso.position = _torso_shape.position
 	# 腿部区
 	if near_pts.size() >= 3:
-		var hip: Vector2 = near_pts[0]
-		var knee: Vector2 = near_pts[1]
-		var ankle: Vector2 = near_pts[2]
+		var hip := _facing_body_point(near_pts[0])
+		var knee := _facing_body_point(near_pts[1])
+		var ankle := _facing_body_point(near_pts[2])
 		_place_limb_hurt(_hurt_thigh, hip, knee, 15.0)
 		_place_limb_hurt(_hurt_shin, knee, ankle, 11.0)
 
@@ -201,27 +189,24 @@ func _build_movement_shapes(body) -> void:
 		capsule.height = leg_h
 		capsule.radius = 20.0
 	_base_shape_height = leg_h
-	_shape_node.position = Vector2(body.bounds.size.x * 0.5 - root.position.x, -leg_h * 0.5)
-	_base_shape_center = _shape_node.position.y
+	_shape_node.position = Vector2(_body_mirror_x, -leg_h * 0.5)
 
 
-## 蹲下时碰撞体真的变矮（底部保持贴地），这样低矮通道能钻过去
-func _apply_crouch_shape() -> void:
-	var offset := _body_offset_y - _idle_hip_lift
-	# 腿根胶囊变矮
+## 怠速髋高变化时调整碰撞体，底部保持贴地。
+func _apply_hip_height() -> void:
+	var offset := _pose_offset_y()
 	if _shape_node != null and _shape_node.shape != null:
 		var h := maxf(_base_shape_height - offset, 44.0)
 		var capsule := _shape_node.shape as CapsuleShape2D
 		if capsule != null:
 			capsule.height = h
 		_shape_node.position.y = -h * 0.5
-	# 机身矩形跟着下沉
 	if _torso_shape != null:
 		_torso_shape.position.y = _torso_base_y + offset
 
 
 func _pose_offset_y() -> float:
-	return _body_offset_y - _idle_hip_lift
+	return -_idle_hip_lift
 
 
 ## 把拼装算出的能力灌进本实例。
@@ -229,7 +214,7 @@ func _pose_offset_y() -> float:
 func apply_profile(profile: SliceBodyProfile) -> void:
 	if profile == null:
 		return
-	var copy: Resource = tuning.duplicate()
+	var copy: Resource = _mobility_defaults.duplicate()
 	copy.set("walk_speed", profile.walk_speed)
 	copy.set("acceleration", profile.acceleration)
 	copy.set("jump_speed", profile.jump_speed)
@@ -238,112 +223,34 @@ func apply_profile(profile: SliceBodyProfile) -> void:
 	copy.set("attack_range", profile.attack_range)
 	copy.set("attack_cooldown", profile.attack_cooldown)
 	tuning = copy
-	_ground_mobility_defaults = copy
-	if _locomotion_part != null:
-		_apply_leg_ground_mobility()
+	_mobility_defaults = copy
+	if _assembly_body != null:
+		_apply_leg_mobility()
 	hp = max_hp
 
 
 func set_walk_intent(value: float) -> void:
-	if dead:
-		super.set_walk_intent(0.0)
-		return
-	# 蓄力、落地缓冲期间锁移动（有重量感）
-	if _jump_phase in [JumpPhase.CROUCH, JumpPhase.PUSH_OFF]:
-		super.set_walk_intent(0.0)
-		return
-	super.set_walk_intent(value)
+	super.set_walk_intent(0.0 if dead else value)
 
 
 ## 朝向由鼠标决定，和移动方向解耦（双摇杆手感：可以倒着走）
 func _update_facing_from_mouse() -> void:
-	# 能力开关：某些机体蓄力时或空中不能转身
-	if _jump_phase == JumpPhase.CROUCH and not ability_turn_while_crouching:
-		return
-	if _jump_phase == JumpPhase.AIRBORNE and not ability_turn_in_air:
+	if not is_on_floor() and not ability_turn_in_air:
 		return
 	var mouse := get_global_mouse_position()
-	var new_facing := 1.0 if mouse.x >= global_position.x else -1.0
+	var axis_x := to_global(Vector2(_body_mirror_x, 0.0)).x if _aimed_mount != null else global_position.x
+	var horizontal := mouse.x - axis_x
+	if _aimed_mount != null and absf(horizontal) <= AIM_TURN_DEAD_ZONE:
+		return
+	var new_facing := 1.0 if horizontal >= 0.0 else -1.0
 	if not is_equal_approx(new_facing, facing):
 		facing = new_facing
 		queue_redraw()   # 躯干镜像靠重绘，不重绘就永远停在上一个朝向
 
 
-## 跳跃：按下后先蓄力，蓄力结束才真正离地
+## 把跳跃交给原生运动底座，在下一物理帧施加起跳速度。
 func request_jump() -> bool:
-	if dead or _jump_phase != JumpPhase.NONE or not is_on_floor():
-		return false
-	_jump_phase = JumpPhase.CROUCH
-	_jump_timer = 0.0
-	return true
-
-
-## 跳跃状态机：蓄力 → 起跳 → 空中 → 落地缓冲 → 回正
-func _update_jump(delta: float) -> void:
-	var prev_offset := _body_offset_y
-	var compression := _locomotion_part.data.leg_compression_scale if _locomotion_part != null else 1.0
-	var crouch_depth := CROUCH_DEPTH * compression
-	var land_depth := LAND_DEPTH * compression
-	match _jump_phase:
-		JumpPhase.CROUCH:
-			_jump_timer += delta
-			var t := clampf(_jump_timer / CROUCH_TIME, 0.0, 1.0)
-			# 快速下蹲（ease-out），像压液压杆
-			_body_offset_y = crouch_depth * (1.0 - pow(1.0 - t, 2.0))
-			if t >= 1.0:
-				_jump_phase = JumpPhase.PUSH_OFF
-				_jump_timer = 0.0
-
-		JumpPhase.PUSH_OFF:
-			_jump_timer = minf(_jump_timer + delta, PUSH_OFF_TIME)
-			_body_offset_y = lerpf(crouch_depth, 0.0, smoothstep(0.0, PUSH_OFF_TIME, _jump_timer))
-			if not is_on_floor():
-				_body_offset_y = 0.0
-				_jump_phase = JumpPhase.NONE
-			elif _jump_timer >= PUSH_OFF_TIME:
-				_launch_motor_speed = motor_speed
-				if super.request_jump():
-					_jump_phase = JumpPhase.AIRBORNE
-					_jump_timer = 0.0
-				else:
-					_jump_phase = JumpPhase.NONE
-
-		JumpPhase.AIRBORNE:
-			_jump_timer += delta
-			# 水平控制由装配能力和运动底座统一处理。
-			if is_on_floor() and _jump_timer > 0.06:
-				_jump_phase = JumpPhase.LAND
-				_jump_timer = 0.0
-				motor_locked = false
-		
-		JumpPhase.LAND:
-			_jump_timer += delta
-			var t := clampf(_jump_timer / LAND_TIME, 0.0, 1.0)
-			# 先沉到底再回升：sin 曲线，中段最深
-			_body_offset_y = land_depth * sin(t * PI)
-			if t >= 1.0:
-				_jump_phase = JumpPhase.RECOVER
-				_jump_timer = 0.0
-		
-		JumpPhase.RECOVER:
-			_jump_timer += delta
-			# 线性回正，避免 lerp 的指数衰减造成的突兀收尾
-			_body_offset_y = move_toward(_body_offset_y, 0.0, land_depth / RECOVER_TIME * delta)
-			if is_zero_approx(_body_offset_y):
-				_jump_phase = JumpPhase.NONE
-				_body_offset_y = 0.0
-		
-		_:
-			pass
-	
-	# 兜底：不在空中时确保解除锁定
-	if _jump_phase != JumpPhase.AIRBORNE:
-		motor_locked = false
-	
-	# 机体下沉靠重绘生效，不重绘只有腿在动、躯干不动
-	if not is_equal_approx(prev_offset, _body_offset_y):
-		queue_redraw()
-		_apply_crouch_shape()   # 碰撞体同步变矮，蹲下是真实状态
+	return not dead and super.request_jump()
 
 
 func _physics_process(delta: float) -> void:
@@ -355,18 +262,20 @@ func _physics_process(delta: float) -> void:
 	_attack_visual.visible = _flash_timer > 0.0
 	if _invulnerability_timer <= 0.0:
 		_body.modulate = Color.WHITE
-	_update_jump(delta)
-	var air_frame := not is_on_floor() or jump_requested
-	motor_locked = air_frame and not air_control_enabled
+	var was_airborne := not is_on_floor()
+	motor_locked = was_airborne and not air_control_enabled
 	var old_motor := motor_speed
 	var previous_thrust := _air_thrust
 	super._physics_process(delta)
-	_air_thrust = signf(motor_speed - old_motor) if air_frame and air_control_enabled and not is_on_floor() else 0.0
+	motor_locked = not is_on_floor() and not air_control_enabled
+	_air_thrust = signf(motor_speed - old_motor) if was_airborne and air_control_enabled and not is_on_floor() else 0.0
 	if _air_thrust != previous_thrust:
 		queue_redraw()
 	_update_facing_from_mouse()
 	_poll_limb_actions()
 	_animate_walk(delta)
+	if _aimed_mount != null:
+		_update_mounted_aim(get_global_mouse_position())
 
 
 ## 每帧同步朝向；腿由步态协调器驱动，手臂指向鼠标
@@ -383,22 +292,18 @@ func _animate_walk(delta: float) -> void:
 		# 根据 move_and_slide 后的真实位移驱动步态，不用可能仍非零的指令速度。
 		var fwd_vel := get_position_delta().x / maxf(delta, 0.0001) * facing
 		var leg := _locomotion_part.data
-		var speed := absf(fwd_vel)
-		var plant_only := speed < 5.0 and _jump_phase in [JumpPhase.CROUCH, JumpPhase.PUSH_OFF, JumpPhase.LAND, JumpPhase.RECOVER]
 		_gait.run_enter_speed = run_enter_speed
 		_gait.run_exit_speed = minf(run_exit_speed, run_enter_speed)
 		_gait.run_max_steps_per_second = run_max_steps_per_second
 		var lift := leg.idle_leg_extension * (1.0 - smoothstep(0.0, 70.0, absf(fwd_vel)))
-		if not is_equal_approx(lift, _idle_hip_lift):
+		if grounded and not is_equal_approx(lift, _idle_hip_lift):
 			_idle_hip_lift = lift
-			_apply_crouch_shape()
+			_apply_hip_height()
 			queue_redraw()
 		var hip_local := _locomotion_part.anchor_position() + Vector2(0.0, _pose_offset_y())
-		var probe_hip := hip_local
-		if facing < 0.0:
-			probe_hip.x = _assembly_body.bounds.size.x - probe_hip.x
+		var probe_hip := _facing_body_point(hip_local)
 		_gait.run_step_height = leg.leg_step_height if leg.leg_step_height >= 0.0 else run_step_height
-		var feet := _gait.update(delta, to_global(probe_hip), fwd_vel, facing, grounded, plant_only, get_real_velocity().y)
+		var feet := _gait.update(delta, to_global(probe_hip), fwd_vel, facing, grounded, false, get_real_velocity().y)
 		
 		# gait 输出的是相对髋点的「到脚底」距离，IK 的终点是踝点，要减去脚掌厚度
 		var foot_h: float = _leg_spec.foot_offset.y
@@ -553,8 +458,75 @@ func _pivots_of(part: PartData) -> Array[Vector2]:
 	return out
 
 
+func _facing_body_point(point: Vector2) -> Vector2:
+	if facing < 0.0:
+		point.x = _body_mirror_x * 2.0 - point.x
+	return point
+
+
+func _mounted_pivot() -> Vector2:
+	return _facing_body_point(_aimed_mount.anchor_position() + Vector2(0.0, _pose_offset_y()))
+
+
+func set_mounted_recoil(pitch: float, slide_px: float) -> void:
+	if not is_equal_approx(pitch, _mounted_recoil_pitch) or not is_equal_approx(slide_px, _mounted_recoil_slide):
+		_mounted_recoil_pitch = pitch
+		_mounted_recoil_slide = slide_px
+		queue_redraw()
+
+
+func _mounted_transform() -> Transform2D:
+	var mount := Transform2D(Vector2(facing, 0.0), Vector2.DOWN, _mounted_pivot())
+	var limit := deg_to_rad(_aimed_mount.data.mounted_pitch_limit_deg)
+	var pitch := clampf(_mounted_pitch - _mounted_recoil_pitch, -limit, limit)
+	var recoiled := mount * Transform2D(pitch, Vector2.ZERO)
+	recoiled.origin -= recoiled.x * _mounted_recoil_slide
+	return recoiled
+
+
+func _mounted_muzzle_transform() -> Transform2D:
+	return _mounted_transform() * Transform2D(0.0, _aimed_mount.data.mounted_muzzle_offset)
+
+
+func _update_mounted_aim(aim_world: Vector2) -> void:
+	var target := to_local(aim_world) - _mounted_pivot()
+	target.x *= facing
+	if target.length_squared() < 1.0:
+		return
+	var bearing := atan2(target.y, maxf(0.0, target.x))
+	# The barrel can sit above or below the pivot in the sprite.
+	var bore_offset := asin(clampf(_aimed_mount.data.mounted_muzzle_offset.y / target.length(), -1.0, 1.0))
+	var limit := deg_to_rad(_aimed_mount.data.mounted_pitch_limit_deg)
+	var pitch := clampf(bearing - bore_offset, -limit, limit)
+	if not is_equal_approx(pitch, _mounted_pitch):
+		_mounted_pitch = pitch
+		queue_redraw()
+
+
 func apply_body(body) -> void:
 	_assembly_body = body
+	_aimed_mount = null
+	_mounted_pitch = 0.0
+	set_mounted_recoil(0.0, 0.0)
+	if body != null:
+		for part in body.parts:
+			var data: PartData = part.data
+			if data.anchor == null or data.texture == null:
+				continue
+			if data.ranged_weapon != null:
+				_aimed_mount = part
+				break
+			if _aimed_mount == null and data.mounted_pitch_limit_deg > 0.0:
+				_aimed_mount = part
+	_locomotion_part = AssemblyBridge.primary_leg(body) if body != null else null
+	_body_mirror_x = 0.0
+	if body != null and body.root_index >= 0:
+		var chassis: AssemblyBridge.Placed = body.parts[body.root_index]
+		# 机身和主腿决定支撑轴；悬伸的武器等挂件不移动它。
+		var support := Rect2(chassis.position, chassis.data.size)
+		if _locomotion_part != null:
+			support = support.merge(Rect2(_locomotion_part.position, _locomotion_part.data.size))
+		_body_mirror_x = chassis.position.x + support.size.x * 0.5
 	air_mobility_status = AirMobilitySummary.evaluate(body)
 	air_control_enabled = air_mobility_status.active
 	ability_move_in_air = air_control_enabled
@@ -564,21 +536,35 @@ func apply_body(body) -> void:
 	if _body != null:
 		_body.visible = false
 	_build_body_limbs(body)
-	_apply_leg_ground_mobility()
+	_apply_leg_mobility()
 	_build_movement_shapes(body)
 	queue_redraw()
 
 
-func _apply_leg_ground_mobility() -> void:
-	var leg := _locomotion_part.data if _locomotion_part != null else null
-	var ground := AssemblyBridge.ground_mobility(leg, _ground_mobility_defaults)
-	var effective := tuning.duplicate()
-	effective.walk_speed = ground.speed_limit
-	effective.acceleration = ground.acceleration
+func _apply_leg_mobility() -> void:
+	var effective := _mobility_defaults.duplicate()
+	ability_turn_in_air = true
+	if _locomotion_part != null:
+		var leg := _locomotion_part.data
+		var mobility := AssemblyBridge.leg_mobility(leg, _mobility_defaults, air_mobility_status.mass)
+		effective.walk_speed = mobility.speed_limit
+		effective.acceleration = mobility.acceleration
+		# 0 秒惯性也在固定物理帧执行，避免无限制动率。
+		var minimum_tick := 1.0 / Engine.physics_ticks_per_second
+		var braking_speed: float = mobility.speed_limit if mobility.speed_limit > 0.0 else _mobility_defaults.walk_speed
+		effective.braking = braking_speed / maxf(mobility.stop_time, minimum_tick)
+		effective.reverse_braking = effective.braking
+		effective.jump_speed = mobility.jump_speed
+		effective.jump_rise_gravity_scale = leg.jump_rise_gravity_scale
+		effective.jump_fall_gravity_scale = leg.jump_fall_gravity_scale
+		ability_turn_in_air = leg.jump_can_turn_in_air
+	elif _assembly_body != null:
+		effective.walk_speed = 0.0
+		effective.jump_speed = 0.0
 	tuning = effective
 
 
-## 按部件类型造肢体：运动件 → 腿，作业件 → 臂
+## 运动件驱动腿部，带工具口的作业件驱动机械臂。
 func _build_body_limbs(body) -> void:
 	for r in _rigs:
 		r.queue_free()
@@ -586,7 +572,6 @@ func _build_body_limbs(body) -> void:
 	_rigs_by_action.clear()
 	_gait = null
 	_leg_spec = null
-	_locomotion_part = AssemblyBridge.primary_leg(body)
 	_idle_hip_lift = 0.0
 	
 	var lib := PartsLibrary.catalog()
@@ -598,6 +583,10 @@ func _build_body_limbs(body) -> void:
 		_gait.excluded_body = self
 		_gait.leg_reach = _leg_spec.total_length
 		_gait.sole_offset = _leg_spec.foot_offset.y
+		_gait.air_settle_time = leg.jump_pose_settle_time
+		_gait.air_mid_shorten = leg.jump_pose_shorten
+		_gait.air_land_lead = leg.jump_pose_landing_lead
+		_gait.air_land_blend_time = leg.jump_pose_landing_blend_time
 		_gait.run_enter_speed = run_enter_speed
 		_gait.run_exit_speed = minf(run_exit_speed, run_enter_speed)
 		_gait.run_max_steps_per_second = run_max_steps_per_second
@@ -606,19 +595,21 @@ func _build_body_limbs(body) -> void:
 			_gait.step_height = leg.leg_step_height
 			_gait.run_step_height = leg.leg_step_height
 		var stand_h := _leg_spec.standing_height(leg.standing_leg_ratio)
-		_gait.init_stance(to_global(_locomotion_part.anchor_position()), stand_h)
+		_gait.init_stance(to_global(_facing_body_point(_locomotion_part.anchor_position())), stand_h)
 	
 	for part in body.parts:
 		var kind: int = part.data.category
-		if kind != PartData.Category.LOCOMOTION and kind != PartData.Category.WORK:
+		var is_arm: bool = kind == PartData.Category.WORK and part.data.socket(&"tool") != null
+		if kind != PartData.Category.LOCOMOTION and not is_arm:
 			continue
 		var limb_part: PartData = part.data if kind == PartData.Category.LOCOMOTION else lib.get(&"arm_standard")
 		if limb_part == null:
 			continue
+		var visual: PartData = body.palette.part(limb_part)
 		
 		# 髋点：本件挂点在世界里的位置
 		var hip_world: Vector2 = part.anchor_position() if kind == PartData.Category.LOCOMOTION else part.position
-		if kind == PartData.Category.WORK and part.data.anchor != null:
+		if is_arm and part.data.anchor != null:
 			hip_world += part.data.anchor.offset
 		
 		var rig := LimbRig.new()
@@ -638,7 +629,7 @@ func _build_body_limbs(body) -> void:
 				seg.joint_max = 70.0
 				seg.tip_radius = 4.0
 				chain.segments.append(seg)
-			rig.segment_textures = limb_part.segment_textures
+			rig.segment_textures = visual.segment_textures
 			rig.segment_pivots = _pivots_of(limb_part)
 			rig.segment_scale = limb_part.segment_scale
 			rig.setup(chain, _motion_for(&"attack"), hip_world)
@@ -646,7 +637,7 @@ func _build_body_limbs(body) -> void:
 			rig.externally_driven = true
 			rig.facing = facing
 			rig.z_index = 1
-			rig.mirror_pivot = _assembly_body.bounds.size.x
+			rig.mirror_pivot = _body_mirror_x * 2.0
 			_rigs.append(rig)
 			
 			# 远侧腿：压暗 + 略微后移，视觉上区分前后腿
@@ -654,7 +645,7 @@ func _build_body_limbs(body) -> void:
 			far.name = "LimbFar%d" % _rigs.size()
 			add_child(far)
 			far.setup(chain, _motion_for(&"attack"), hip_world + Vector2(-10.0, -4.0))
-			far.segment_textures = limb_part.segment_textures
+			far.segment_textures = visual.segment_textures
 			far.segment_pivots = _pivots_of(limb_part)
 			far.segment_scale = limb_part.segment_scale
 			far.walk_mode = true
@@ -663,7 +654,7 @@ func _build_body_limbs(body) -> void:
 			far.z_index = 0
 			far.show_behind_parent = true
 			far.modulate = Color(0.5, 0.5, 0.55, 1.0)
-			far.mirror_pivot = _assembly_body.bounds.size.x
+			far.mirror_pivot = _body_mirror_x * 2.0
 			_rigs.append(far)
 		else:
 			# 臂或旧腿（fallback）
@@ -683,7 +674,7 @@ func _build_body_limbs(body) -> void:
 				chain.segments.append(seg)
 			chain.base_angle_deg = 90.0
 			if limb_part.segment_textures.size() >= 2:
-				rig.segment_textures = limb_part.segment_textures
+				rig.segment_textures = visual.segment_textures
 				rig.segment_pivots = _pivots_of(limb_part)
 				rig.segment_scale = limb_part.segment_scale
 			rig.setup(chain, _motion_for(&"attack"), hip_world)
@@ -729,38 +720,42 @@ func _draw_hurt_capsule(node: CollisionShape2D, col: Color) -> void:
 
 ## 躯干绘制：朝左时绕机体中心水平镜像；跳跃时整体上下偏移
 func _draw_parts() -> void:
-	var body_w: float = _assembly_body.bounds.size.x
 	var mirror := facing < 0.0
 	var drop := Vector2(0.0, _pose_offset_y())
 	for part in _assembly_body.parts:
 		# 姿态推进器自带旋转/镜像变换与喷焰，走独立绘制，别让通用路径再画一遍
 		if part.data.air_mobility != null:
-			_draw_air_module(part, body_w, drop)
+			_draw_air_module(part, drop)
 			continue
-		if part.data.texture == null:
+		var tex: Texture2D = _assembly_body.palette.part(part.data).texture
+		if tex == null:
 			continue
-		var tex: Texture2D = part.data.texture
+		if part == _aimed_mount:
+			draw_set_transform_matrix(_mounted_transform())
+			draw_texture_rect(tex, Rect2(part.position + part.data.texture_offset - part.anchor_position(), part.data.draw_size()), false)
+			draw_set_transform_matrix(Transform2D.IDENTITY)
+			continue
 		var origin: Vector2 = part.position + part.data.texture_offset + drop
 		if not mirror:
-			draw_texture(tex, origin)
+			draw_texture_rect(tex, Rect2(origin, part.data.draw_size()), false)
 		else:
 			# 用负 scale 翻转贴图，位置换算成镜像后的左上角
-			var cx := body_w * 0.5
-			draw_set_transform(Vector2(cx, 0.0), 0.0, Vector2(-1.0, 1.0))
-			draw_texture(tex, Vector2(origin.x - cx, origin.y))
+			draw_set_transform(Vector2(_body_mirror_x, 0.0), 0.0, Vector2(-1.0, 1.0))
+			draw_texture_rect(tex, Rect2(Vector2(origin.x - _body_mirror_x, origin.y), part.data.draw_size()), false)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _draw_air_module(part: AssemblyBridge.Placed, body_w: float, drop: Vector2) -> void:
+func _draw_air_module(part: AssemblyBridge.Placed, drop: Vector2) -> void:
 	var angle := part.rotation * PI * 0.5
-	var mirror := Transform2D.IDENTITY if facing > 0 else Transform2D(Vector2(-1,0),Vector2(0,1),Vector2(body_w,0))
+	var mirror := Transform2D.IDENTITY if facing > 0 else Transform2D(Vector2(-1,0),Vector2(0,1),Vector2(_body_mirror_x * 2.0,0))
 	draw_set_transform_matrix(mirror * Transform2D(angle, part.position + drop))
 	var size: Vector2 = part.data.size
-	var tex: Texture2D = part.data.texture
+	var visual: PartData = _assembly_body.palette.part(part.data)
+	var tex := visual.texture
 	if tex != null:
-		draw_texture(tex, part.data.texture_offset)
+		draw_texture_rect(tex, Rect2(visual.texture_offset, visual.draw_size()), false)
 	else:
-		draw_rect(Rect2(Vector2.ZERO,size),part.data.color)
+		draw_rect(Rect2(Vector2.ZERO,size),visual.color)
 		draw_rect(Rect2(Vector2.ZERO,size),Color("1b242b"),false,2.0)
 		for y in [size.y * 0.25,size.y * 0.75]:
 			draw_line(Vector2(3,y),Vector2(size.x-3,y),Color("1b242b"),5.0)
@@ -780,6 +775,8 @@ func _draw() -> void:
 		_draw_parts()
 		if DevFlags.show_collision:
 			_draw_collision_gizmos()
+			if _aimed_mount != null:
+				draw_circle(_mounted_muzzle_transform().origin, 3.0, Color("e8b956"))
 		return
 	if _layout == null:
 		return

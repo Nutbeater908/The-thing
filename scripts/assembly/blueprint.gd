@@ -17,13 +17,17 @@ static func to_dict(a: Assembly) -> Dictionary:
 			"socket": String(p.parent_socket),
 			"tool": String(p.tool.id) if p.tool != null else "",
 		})
-	return {"v": VERSION, "parts": out}
+	var blueprint := {"v": VERSION, "parts": out}
+	if a.palette.preset_index != 0:
+		blueprint["paint"] = a.palette.to_dict()
+	return blueprint
 
 
 static func from_dict(dict: Dictionary, library: Dictionary) -> Assembly:
 	var a := Assembly.new()
 	if int(dict.get("v", 0)) != VERSION:
 		return a
+	a.palette.restore(dict.get("paint"))
 	for entry in dict.get("parts", []):
 		var data: PartData = library.get(StringName(entry.get("id", "")))
 		if data == null:

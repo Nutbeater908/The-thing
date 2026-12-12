@@ -137,7 +137,7 @@ func _on_left(mouse: Vector2) -> void:
 
 	var world := screen_to_world(mouse)
 	var sock := _socket_near(world)
-	if sock != null:
+	if not sock.is_empty():
 		_open_socket_menu(sock)
 		return
 	var idx := _part_at(world)
@@ -209,11 +209,11 @@ func _open_socket_menu(sock: Dictionary) -> void:
 	_menu_target = sock
 	_menu_parts.clear()
 	_menu.clear()
-	var target_dir: Vector2i = SocketData.opposite(
-		SocketData.rotate_dir(assembly.parts[sock["part"]].data.socket(sock["socket"]).dir,
-			assembly.parts[sock["part"]].rotation))
+	var parent := assembly.parts[int(sock["part"])]
+	var socket := parent.data.socket(sock["socket"])
+	var target_dir := SocketData.opposite(SocketData.rotate_dir(socket.dir, parent.rotation))
 	for part in PartsLibrary.all():
-		if part.anchor == null or part.anchor.kind != sock["kind"] or part.is_root:
+		if not part.accepts_parent_socket(socket) or part.is_root:
 			continue
 		# 方向必须对得上（菜单里统一按 0 度插入）
 		if SocketData.rotate_dir(part.anchor.dir, 0) != target_dir:
@@ -367,13 +367,14 @@ func _draw_parts() -> void:
 		if DevFlags.show_collision:
 			draw_rect(r, Color(0.2, 1.0, 0.3, 0.7), false, 1.5)
 		# 多段部件（腿/臂）：按枢轴把各段接起来画
-		if _draw_leg(p.data, p.position, p.rotation):
+		var visual: PartData = assembly.palette.part(p.data)
+		if _draw_leg(visual, p.position, p.rotation):
 			continue
-		if p.data.texture != null:
-			var tr := Rect2(world_to_screen(p.position + p.data.texture_offset), p.data.texture.get_size() * zoom)
-			draw_texture_rect(p.data.texture, tr, false)
+		if visual.texture != null:
+			var tr := Rect2(world_to_screen(p.position + visual.texture_offset), visual.draw_size() * zoom)
+			draw_texture_rect(visual.texture, tr, false)
 		else:
-			draw_rect(r, p.data.color)
+			draw_rect(r, visual.color)
 			draw_rect(r, Color(0, 0, 0, 0.7), false, 1.5)
 
 
@@ -414,14 +415,15 @@ func _draw_sockets() -> void:
 func _draw_held() -> void:
 	if held == null:
 		return
-	var r := Rect2(world_to_screen(held_anchor), held.size * zoom)
-	if _draw_leg(held, held_anchor, held_rotation, Color(1, 1, 1, 0.65)):
+	var visual: PartData = assembly.palette.part(held)
+	var r := Rect2(world_to_screen(held_anchor), visual.size * zoom)
+	if _draw_leg(visual, held_anchor, held_rotation, Color(1, 1, 1, 0.65)):
 		return
-	if held.texture != null:
-		var tr := Rect2(world_to_screen(held_anchor + held.texture_offset), held.texture.get_size() * zoom)
-		draw_texture_rect(held.texture, tr, false, Color(1, 1, 1, 0.65))
+	if visual.texture != null:
+		var tr := Rect2(world_to_screen(held_anchor + visual.texture_offset), visual.draw_size() * zoom)
+		draw_texture_rect(visual.texture, tr, false, Color(1, 1, 1, 0.65))
 	else:
-		draw_rect(r, Color(held.color, 0.55))
+		draw_rect(r, Color(visual.color, 0.55))
 	draw_rect(r, Color(1, 0.4, 0.4, 0.9), false, 1.0)
 
 

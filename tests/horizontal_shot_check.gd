@@ -39,21 +39,19 @@ func run() -> void:
 	var player = room.player
 	var body: AssemblyBridge.Body = player._assembly_body
 	var shoulder: Vector2 = body.parts[body.root_index].position + body.parts[body.root_index].data.socket_offset(&"shoulder")
-	player._body_offset_y = 11.0
 	for facing in [1.0, -1.0]:
 		player.facing = facing
-		var expected := shoulder + Vector2(0, 11.0)
+		var expected := shoulder
 		if facing < 0.0:
 			expected.x = body.bounds.size.x - expected.x
 		var base: Vector2 = player.to_global(expected)
 		var direction := Vector2(facing, -0.28).normalized()
 		trial.update_aim(base + direction * 300.0)
-		check(trial.pivot.global_position.is_equal_approx(base), "shoulder matches facing and crouch")
+		check(trial.pivot.global_position.is_equal_approx(base), "shoulder matches facing")
 		check((trial.muzzle.global_position - base).normalized().dot(direction) > 0.9999, "muzzle axis follows aim")
 	check(trial.fire_at(trial.pivot.global_position + Vector2(0, -300)).get("kind") == &"rejected", "out-of-arc shot rejected")
 
 	player.facing = 1.0
-	player._body_offset_y = 0.0
 	_check_camera(room, trial)
 	var hp_before: float = trial.target.hp
 	var low_aim: Vector2 = trial.target.global_position + Vector2(0, 64.0)

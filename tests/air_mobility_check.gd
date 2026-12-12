@@ -90,11 +90,8 @@ func _run() -> void:
 	await physics_frame
 	p._physics_process(DT)
 	check(is_equal_approx(p.motor_speed,170),"no module preserves inertia even on non-jump fall")
-	# Mid-landing horizontal movement is not forced to plant both feet.
+	# The gait resumes on the first stride after planting on contact.
 	_apply(p,_assembly())
-	p._jump_phase = p.JumpPhase.LAND
-	p.set_walk_intent(1)
-	check(p.walk_intent==1,"landing accepts movement input")
 	room.respawn_at(0)
 	p.tuning = p.tuning.duplicate()
 	p.tuning.walk_speed = 420
@@ -113,11 +110,11 @@ func _run() -> void:
 			was_air = true
 		elif was_air:
 			landed = true
-			if p._jump_phase == p.JumpPhase.LAND and p._gait.running:
+			if p._gait.running:
 				resumed = true
 		if resumed:
 			break
-	check(landed and resumed,"run gait resumes during landing buffer")
+	check(landed and resumed,"run gait resumes without a landing buffer")
 	room.return_to_build()
 	await process_frame
 	check(current_scene==screen and screen.current_assembly().parts.size()==4,"round trip preserves assembly")

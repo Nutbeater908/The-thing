@@ -18,10 +18,17 @@ var saved_signature := ""
 var pending_action: Callable
 var visible_ids: Array[StringName] = []
 var _name_loaded := "未命名配置"
+var _shown_paint := Vector2i(-1, -1)
+var _details_part: PartData
 
 func _ready() -> void:
 	%ConfigName.text = _name_loaded
 	library.assign(PartsLibrary.all())
+	for preset: Array in AssemblyPalette.PRESETS:
+		%PaintPresets.add_item(preset[AssemblyPalette.Preset.LABEL])
+	%PaintMenu.pressed.connect(_open_paint_menu)
+	%PaintPresets.item_selected.connect(_select_paint_preset)
+	%PaintStrength.value_changed.connect(_adjust_paint_strength)
 	# Four persistent category buttons cover all six data categories without new widgets.
 	%TabA.text = "全部"; %TabB.text = "结构"; %TabC.text = "动力"; %TabD.text = "装备"
 	for i in 4:
@@ -43,6 +50,7 @@ func _ready() -> void:
 	%QuickSave.pressed.connect(quick_save)
 	%Clear.pressed.connect(func(): confirm_action("清空当前装配？未保存修改会丢失。", clear_configuration))
 	%MovementTrial.pressed.connect(_open_movement_trial)
+	%RifleFeedbackTrial.pressed.connect(_open_rifle_feedback_trial)
 	%ZoomIn.pressed.connect(func(): change_zoom(1.1))
 	%ZoomOut.pressed.connect(func(): change_zoom(1.0/1.1))
 	%ConfigurationDialog.get_node("Body/Execute").pressed.connect(execute_configuration)
@@ -68,6 +76,14 @@ func _open_movement_trial() -> void:
 		%Info.text = "先装上机身，再进入移动测试场"
 		return
 	var trial = load("res://scenes/prototypes/movement_range_2d.tscn").instantiate()
+	trial.enter_from(self)
+
+
+func _open_rifle_feedback_trial() -> void:
+	if current_assembly().root_index() < 0:
+		%Info.text = "先装上机身，再进入射击测试场"
+		return
+	var trial = load("res://scenes/prototypes/rifle_feedback_range.tscn").instantiate()
 	trial.enter_from(self)
 
 
@@ -107,7 +123,7 @@ func update_library() -> void:
 		visible_ids.append(part.id)
 		var card = (GridCard if mode_grid else ListCard).instantiate()
 		(%Grids if mode_grid else %Lists).add_child(card)
-		card.setup(part)
+		card.setup(part, view.assembly.palette)
 		card.chosen.connect(select_part)
 		card.details_requested.connect(show_part)
 	%Order.set_item_text(2,"费用占位（按名称）")
@@ -123,17 +139,73 @@ func select_part(part: PartData) -> void:
 	refresh_board()
 
 func show_part(part: PartData) -> void:
+	_details_part = part
 	%DetailsDialog.title = part.display_name
-	%DetailsDialog.dialog_text = CardData.details(part)
-	%DetailsDialog.popup_centered(Vector2i(480,380))
+	%DetailsText.text = CardData.details(part)
+	%DetailsPreview.visible = %DetailsPreview.set_part(part, view.assembly.palette)
+	%DetailsDialog.popup_centered(Vector2i(480,540))
+
+
+func _open_paint_menu() -> void:
+	if not view.moving.is_empty():
+		%Info.text = "先完成或取消部件移动，再调整涂装"
+		return
+	var button := Rect2i(%PaintMenu.get_global_rect())
+	var popup_size := Vector2i(230, 194)
+	var viewport_size := Vector2i(get_viewport_rect().size)
+	var x := clampi(button.end.x - popup_size.x, 0, maxi(0, viewport_size.x - popup_size.x))
+	%PaintPopup.popup(Rect2i(Vector2i(x, button.end.y + 4), popup_size))
+	%PaintPresets.grab_focus()
+
+
+func _select_paint_preset(index: int) -> void:
+	var palette: AssemblyPalette = view.assembly.palette
+	var strength := 0 if index == 0 else palette.strength
+	if index != 0 and palette.preset_index == 0:
+		strength = AssemblyPalette.STEP
+	_set_paint(index, strength)
+
+
+func _adjust_paint_strength(value: float) -> void:
+	_set_paint(view.assembly.palette.preset_index, roundi(value))
+
+
+func _set_paint(index: int, strength: int) -> void:
+	if not view.moving.is_empty():
+		return
+	var palette: AssemblyPalette = view.assembly.palette
+	if palette.preset_index == index and palette.strength == strength:
+		return
+	palette.select(index, strength)
+	view._record("涂装 · %s · %d%%" % [AssemblyPalette.PRESETS[index][AssemblyPalette.Preset.LABEL], palette.strength])
+	refresh_board()
+
+
+func _sync_paint() -> void:
+	var palette: AssemblyPalette = view.assembly.palette
+	var key := Vector2i(palette.preset_index, palette.strength)
+	if key == _shown_paint:
+		return
+	_shown_paint = key
+	%PaintPresets.select(key.x)
+	%PaintStrength.set_value_no_signal(key.y)
+	%PaintStrength.editable = key.x != 0
+	%PaintStrengthLabel.text = "强度  %d%%" % key.y
+	for container: Control in [%Lists, %Grids]:
+		for card in container.get_children():
+			card.set_palette(palette)
+	if _details_part != null and %DetailsDialog.visible:
+		%DetailsPreview.visible = %DetailsPreview.set_part(_details_part, palette)
+	view.queue_redraw()
+
 
 func set_group(name: String, lines: PackedStringArray) -> void:
 	get_node("Layout/Middle/Stats/Body/Scroll/Groups/" + name).lines = lines
 
 func refresh_board() -> void:
 	if not is_node_ready(): return
+	_sync_paint()
 	var a: Assembly = view.assembly
-	var mass := 0.0
 	var supply := 0.0
 	var demand := 0.0
 	var endurance := 0.0
@@ -143,11 +215,12 @@ func refresh_board() -> void:
 		var data: Array[PartData] = [p.data]
 		if p.tool != null: data.append(p.tool); tool_count += 1
 		for d in data:
-			mass += d.mass; endurance += d.max_hp
+			endurance += d.max_hp
 			if d.power > 0: supply += d.power
 			else: demand -= d.power
 	var structure: Dictionary = Inspection.structure(a)
 	var air: Dictionary = AirSummary.evaluate(a)
+	var mass: float = air.mass
 	var warnings := PackedStringArray()
 	for rule in AssemblyRules.check_all(a):
 		if not rule.ok: warnings.append(str(rule.detail))
@@ -156,13 +229,15 @@ func refresh_board() -> void:
 	var movement := PackedStringArray()
 	var leg_index := AssemblyBridge.primary_leg_index(a.parts)
 	if leg_index >= 0:
-		var ground := AssemblyBridge.ground_mobility(a.parts[leg_index].data, MovementTrialTuning)
+		var ground := AssemblyBridge.leg_mobility(a.parts[leg_index].data, MovementTrialTuning, mass)
 		movement.append("地面最高速度 %.0f px/s" % ground.speed_limit)
 		movement.append("地面加速度 %.0f px/s²" % ground.acceleration)
+		movement.append("满速急停约 %.0f ms" % (ground.stop_time * 1000.0))
+		movement.append("起跳速度 %.0f px/s" % ground.jump_speed)
 	else:
 		movement.append("地面性能：未装配有效腿部")
 	movement.append_array(PackedStringArray([
-		"跳跃高度：未接入预测", "空中机动：" + ("有效" if air.active else "未生效"),
+		"空中机动：" + ("有效" if air.active else "未生效"),
 		"空中加速度 %.0f" % air.acceleration, "空中速度上限 %.0f" % air.speed_limit
 	]))
 	set_group("Movement", movement)

@@ -12,6 +12,7 @@ class Part:
 	var tool: PartData = null       ## 装在工具口上的末端工具
 
 var parts: Array[Part] = []
+var palette: AssemblyPalette = AssemblyPalette.new()
 
 
 # ---------------------------------------------------------------- 查询
@@ -80,9 +81,7 @@ func attach(data: PartData, parent_index: int, socket_uid: StringName, rotation 
 	if parent_index < 0 or parent_index >= parts.size():
 		return false
 	var socket := parts[parent_index].data.socket(socket_uid)
-	if socket == null or is_socket_used(parent_index, socket_uid):
-		return false
-	if socket.kind != data.anchor.kind:
+	if not data.accepts_parent_socket(socket) or is_socket_used(parent_index, socket_uid):
 		return false
 	var need_dir := SocketData.opposite(SocketData.rotate_dir(socket.dir, parts[parent_index].rotation))
 	if SocketData.rotate_dir(data.anchor.dir, rotation) != need_dir:
@@ -159,7 +158,7 @@ func find_snap(data: PartData, rotation: int, anchor_position: Vector2, max_dist
 	var best_dist := max_distance
 	for i in parts.size():
 		for s in parts[i].data.sockets:
-			if s.kind != data.anchor.kind or is_socket_used(i, s.uid):
+			if not data.accepts_parent_socket(s) or is_socket_used(i, s.uid):
 				continue
 			var target := socket_position(i, s.uid)
 			var dist := target.distance_to(anchor_position)

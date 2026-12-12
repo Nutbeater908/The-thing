@@ -20,7 +20,7 @@ func set_walk_intent(value: float) -> void:
 	walk_intent = clampf(value, -1.0, 1.0)
 
 func request_jump() -> bool:
-	if not is_on_floor() or jump_requested:
+	if not is_on_floor() or jump_requested or tuning.jump_speed <= 0.0:
 		return false
 	jump_requested = true
 	return true
@@ -40,6 +40,17 @@ func _apply_air_motor(delta: float) -> void:
 	if motor_speed * signf(target) < absf(target):
 		motor_speed = move_toward(motor_speed, target, air_acceleration * delta)
 
+func _apply_ground_motor(delta: float) -> void:
+	var target: float = walk_intent * tuning.walk_speed
+	var reverse_braking: float = tuning.reverse_braking
+	if motor_speed * target < 0.0 and reverse_braking > 0.0:
+		var stop_time := absf(motor_speed) / reverse_braking
+		motor_speed = move_toward(motor_speed, 0.0, reverse_braking * delta)
+		delta = maxf(0.0, delta - stop_time)
+	var rate: float = tuning.braking if is_zero_approx(target) else tuning.acceleration
+	motor_speed = move_toward(motor_speed, target, rate * delta)
+
+
 func _physics_process(delta: float) -> void:
 	var launching := jump_requested and is_on_floor()
 	jump_requested = false
@@ -50,13 +61,14 @@ func _physics_process(delta: float) -> void:
 	elif is_on_floor() and not snap_suppressed:
 		vertical_speed = 0.0
 	else:
-		vertical_speed += get_gravity().y * delta
+		var rising := vertical_speed + external_velocity.y < 0.0
+		var gravity_scale: float = tuning.jump_rise_gravity_scale if rising else tuning.jump_fall_gravity_scale
+		vertical_speed += get_gravity().y * gravity_scale * delta
 	if not motor_locked:
-		if air_control_enabled and (not is_on_floor() or launching):
+		if air_control_enabled and not is_on_floor():
 			_apply_air_motor(delta)
 		else:
-			var rate: float = tuning.braking if walk_intent == 0.0 else tuning.acceleration
-			motor_speed = move_toward(motor_speed, walk_intent * tuning.walk_speed, rate * delta)
+			_apply_ground_motor(delta)
 	# The previous floor result must not cancel jump or upward knockback at launch.
 	if snap_suppressed and not is_on_floor() and vertical_speed + external_velocity.y >= 0.0:
 		snap_suppressed = false

@@ -20,7 +20,8 @@ func _run() -> void:
 		_finish()
 		return
 	_check(heavy.segment_textures.size() == 3 and heavy.audit().is_empty(), "heavy uses three valid textures")
-	_check([heavy.mass, heavy.power, heavy.max_hp, heavy.cost] == [standard.mass, standard.power, standard.max_hp, standard.cost], "heavy keeps test baseline values")
+	_check(heavy.mass > standard.mass, "armored leg adds more load than a standard leg")
+	_check([heavy.power, heavy.max_hp, heavy.cost] == [standard.power, standard.max_hp, standard.cost], "heavy keeps non-mobility baseline values")
 
 	var workstation = load("res://scenes/assembly/assembly_workstation.tscn").instantiate()
 	workstation.configuration_path = "res://isolated-heavy-leg-workstation.json"
@@ -74,8 +75,9 @@ func _check_pose(player, leg: PartData) -> void:
 	_check(is_equal_approx(player._gait.step_height, step_height), tag + " uses its own swing lift")
 	_check(is_equal_approx(player._idle_hip_lift, leg.idle_leg_extension), tag + " applies idle extension")
 	_check(absf(player._locomotion_part.anchor_position().y + player._gait.stand_height) < 0.01, tag + " bridge aligns foot to floor")
+	var visual: PartData = player._assembly_body.palette.part(leg)
 	for rig in player._rigs:
-		_check(rig.segment_textures == leg.segment_textures, tag + " uses installed textures")
+		_check(rig.segment_textures == visual.segment_textures, tag + " uses painted textures from the installed leg")
 		_check(is_equal_approx(rig.segment_scale, spec.segment_scale), tag + " rendered segments use physical scale")
 		var points: PackedVector2Array = rig._points
 		_check(points.size() == 3, tag + " draws three pivots")
@@ -109,21 +111,18 @@ func _check_heavy_motion(player, leg: PartData) -> void:
 	player.set_walk_intent(0.0)
 	for i in 45:
 		await physics_frame
+	var hip_lift: float = player._idle_hip_lift
 	_check(player.request_jump(), "heavy starts native jump")
-	var airborne := false
-	var landed := false
-	var max_preload := 0.0
-	var max_landing := 0.0
+	await physics_frame
+	_check(not player.is_on_floor(), "heavy jumps on the next physics tick")
+	var steady_hip := true
 	for i in 110:
+		steady_hip = steady_hip and is_equal_approx(player._pose_offset_y(), -hip_lift)
+		if player.is_on_floor():
+			break
 		await physics_frame
-		airborne = airborne or not player.is_on_floor()
-		landed = landed or (airborne and player.is_on_floor())
-		if player._jump_phase == player.JumpPhase.CROUCH or player._jump_phase == player.JumpPhase.PUSH_OFF:
-			max_preload = maxf(max_preload, player._body_offset_y)
-		if player._jump_phase == player.JumpPhase.LAND:
-			max_landing = maxf(max_landing, player._body_offset_y)
-	_check(airborne and landed, "heavy takes off and lands")
-	_check(absf(max_preload - 15.0) < 0.1 and absf(max_landing - 15.0) < 0.2, "heavy crouch and landing use 15 px compression")
+	_check(player.is_on_floor() and not player.motor_locked, "heavy lands without a movement lock")
+	_check(steady_hip, "heavy adds no takeoff or landing hip dip")
 	_check_pose(player, leg)
 
 func _finish() -> void:

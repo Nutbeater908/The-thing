@@ -70,7 +70,7 @@ func _same_pose(a: Array[Vector2], b: Array[Vector2]) -> bool:
 
 func _check_jump(room, speed: float) -> void:
 	var p = room.player
-	p.global_position = Vector2(-650, 542)
+	p.global_position = Vector2(-1450, 542)
 	p.set_walk_intent(0.0)
 	for i in 25:
 		await physics_frame
@@ -79,18 +79,15 @@ func _check_jump(room, speed: float) -> void:
 		await physics_frame
 	_check(p.is_on_floor(), "jump begins grounded")
 	_check(p.request_jump(), "jump request accepted")
-	var last_pose := _relative_pose(p)
-	var saw_stretch := false
-	var saw_air := false
+	await physics_frame
+	var immediate_air: bool = not p.is_on_floor()
+	var saw_air := immediate_air
 	var saw_landing := false
 	var locked := true
 	for i in 90:
 		await physics_frame
 		var pose := _relative_pose(p)
-		if not saw_air and p.is_on_floor():
-			saw_stretch = saw_stretch or (p._jump_phase == p.JumpPhase.PUSH_OFF and p._body_offset_y < 5.0)
-			last_pose = pose
-		elif not p.is_on_floor():
+		if not p.is_on_floor():
 			saw_air = true
 			if p._gait._air_elapsed > p._gait.AIR_SETTLE_TIME and p._gait._air_landing_blend == 0.0:
 				locked = locked and absf(p._gait.near_offset.x) < 0.001 and absf(p._gait.far_offset.x) < 0.001
@@ -110,7 +107,7 @@ func _check_jump(room, speed: float) -> void:
 					saw_landing = saw_landing and absf(sole.y - 550.0) < 1.0
 			p.set_walk_intent(0.0)
 			break
-	_check(saw_stretch and saw_air and locked and saw_landing, "stretch, lock, turn and plant on contact at intent %s (%s %s %s %s)" % [speed, saw_stretch, saw_air, locked, saw_landing])
+	_check(immediate_air and saw_air and locked and saw_landing, "immediate takeoff, air turn and plant on contact at intent %s (%s %s %s %s)" % [speed, immediate_air, saw_air, locked, saw_landing])
 	for i in 35:
 		await physics_frame
 

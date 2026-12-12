@@ -3,6 +3,9 @@
 class_name AssemblyBridge
 extends RefCounted
 
+const MOBILITY_REFERENCE_MASS := 36.0
+const MIN_LOAD_FACTOR := 0.55
+
 ## 一个部件在世界里的摆放
 class Placed:
 	var data: PartData
@@ -19,6 +22,7 @@ class Placed:
 ## 整台机体：部件列表 + 包围盒 + 各接口的世界坐标
 class Body:
 	var parts: Array[Placed] = []
+	var palette: AssemblyPalette = AssemblyPalette.new()
 	var root_index := -1
 	var bounds := Rect2()
 	## 接口世界坐标：{ "shoulder": Vector2, ... }
@@ -31,6 +35,7 @@ static func from_assembly(assembly: Assembly, origin := Vector2.ZERO) -> Body:
 		return body
 
 	# 根部件左上角对齐到 origin，其余部件按差值平移
+	body.palette.select(assembly.palette.preset_index, assembly.palette.strength)
 	var root := assembly.root_index()
 	var shift := Vector2.ZERO
 	if root >= 0:
@@ -86,7 +91,7 @@ static func primary_leg(body: Body) -> Placed:
 static func primary_leg_index(parts: Array) -> int:
 	for i in parts.size():
 		var part: PartData = parts[i].data
-		if part.category != PartData.Category.LOCOMOTION:
+		if part.category != PartData.Category.LOCOMOTION or posmod(parts[i].rotation, 4) != 0:
 			continue
 		var spec := LegGeometry.from_part(part)
 		if spec.upper_length > 0.0 and spec.lower_length > 0.0:
@@ -94,15 +99,19 @@ static func primary_leg_index(parts: Array) -> int:
 	return -1
 
 
-static func ground_mobility(part: PartData, defaults: Resource) -> Dictionary:
-	var speed_limit: float = defaults.walk_speed
-	var acceleration: float = defaults.acceleration
-	if part != null:
-		if part.ground_speed_limit >= 0.0:
-			speed_limit = part.ground_speed_limit
-		if part.ground_acceleration >= 0.0:
-			acceleration = part.ground_acceleration
-	return {"speed_limit": speed_limit, "acceleration": acceleration}
+## 负载优先影响提速和跳跃，较轻地修正极速与急停时间。
+static func leg_mobility(part: PartData, defaults: Resource, total_mass: float) -> Dictionary:
+	var load_factor := maxf(MIN_LOAD_FACTOR, MOBILITY_REFERENCE_MASS / maxf(total_mass, MOBILITY_REFERENCE_MASS))
+	var response := sqrt(load_factor)
+	var speed: float = part.ground_speed_limit if part.ground_speed_limit >= 0.0 else defaults.walk_speed
+	var acceleration: float = part.ground_acceleration if part.ground_acceleration >= 0.0 else defaults.acceleration
+	var jump_speed: float = part.jump_speed if part.jump_speed >= 0.0 else defaults.jump_speed
+	return {
+		"speed_limit": speed * lerpf(1.0, load_factor, 0.45),
+		"acceleration": acceleration * load_factor,
+		"stop_time": part.ground_inertia / response,
+		"jump_speed": jump_speed * response,
+	}
 
 
 ## 让实际安装的腿以关卡站高对齐地面。

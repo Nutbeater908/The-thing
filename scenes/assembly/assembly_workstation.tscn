@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/ui/workstation_assembly_view.gd" id="assembly_view"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/property_group.tscn" id="fold"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/workstation_config_dialog.tscn" id="dialog"]
+[ext_resource type="Script" path="res://scripts/ui/workstation_part_preview.gd" id="part_preview"]
 
 
 [node name="AssemblyWorkstation" type="Control"]
@@ -76,6 +77,11 @@ text = "机体名称占位"
 layout_mode = 2
 text = "[类型]  部件 —  |  质量 —  |  供能 —"
 size_flags_horizontal = 3
+
+[node name="PaintMenu" type="Button" parent="Layout/TopBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "涂装 ▾"
 
 [node name="Notice" type="Label" parent="Layout/TopBar/Margin/Row"]
 layout_mode = 2
@@ -355,6 +361,12 @@ layout_mode = 2
 text = "移动测试场"
 tooltip_text = "用当前已安装的机体测试走跑和跳跃"
 
+[node name="RifleFeedbackTrial" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "射击测试场"
+tooltip_text = "带当前装配测试枪口、受弹和声音"
+
 
 [node name="Info" type="Label" parent="Layout/BottomBar/Margin/Row"]
 layout_mode = 2
@@ -388,10 +400,89 @@ text = "+"
 [node name="ConfigurationDialog" parent="." instance=ExtResource("dialog")]
 unique_name_in_owner = true
 
+[node name="PaintPopup" type="PopupPanel" parent="."]
+unique_name_in_owner = true
+size = Vector2i(230, 194)
+
+[node name="PaintOptions" type="MarginContainer" parent="PaintPopup"]
+theme = ExtResource("theme")
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="Column" type="VBoxContainer" parent="PaintPopup/PaintOptions"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PaintPresets" type="ItemList" parent="PaintPopup/PaintOptions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+auto_height = true
+
+[node name="PaintStrengthLabel" type="Label" parent="PaintPopup/PaintOptions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "强度  0%"
+
+[node name="PaintStrength" type="HSlider" parent="PaintPopup/PaintOptions/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+step = 50.0
+tick_count = 3
+ticks_on_borders = true
+tooltip_text = "0% · 50% · 100%"
+
+[node name="PaintLevels" type="HBoxContainer" parent="PaintPopup/PaintOptions/Column"]
+layout_mode = 2
+
+[node name="Off" type="Label" parent="PaintPopup/PaintOptions/Column/PaintLevels"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "0%"
+
+[node name="Half" type="Label" parent="PaintPopup/PaintOptions/Column/PaintLevels"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "50%"
+horizontal_alignment = 1
+
+[node name="Full" type="Label" parent="PaintPopup/PaintOptions/Column/PaintLevels"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "100%"
+horizontal_alignment = 2
+
 [node name="DetailsDialog" type="AcceptDialog" parent="."]
 unique_name_in_owner = true
 title = "详情预览"
-size = Vector2i(460, 260)
+size = Vector2i(480, 540)
+
+[node name="Scroll" type="ScrollContainer" parent="DetailsDialog"]
+theme = ExtResource("theme")
+custom_minimum_size = Vector2(360, 300)
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="DetailsDialog/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="DetailsPreview" type="TextureRect" parent="DetailsDialog/Scroll/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("part_preview")
+
+[node name="DetailsText" type="Label" parent="DetailsDialog/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
 
 [node name="ConfirmAction" type="ConfirmationDialog" parent="."]
 unique_name_in_owner = true

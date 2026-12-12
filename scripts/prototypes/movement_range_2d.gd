@@ -51,9 +51,8 @@ func respawn_at(index: int) -> void:
 	player.jump_requested = false
 	player.snap_suppressed = false
 	player.motor_locked = false
-	player._jump_phase = player.JumpPhase.NONE
-	player._body_offset_y = 0.0
-	player._apply_crouch_shape()
+	player._idle_hip_lift = 0.0
+	player._apply_hip_height()
 	if player._gait != null:
 		player._gait.init_stance(player.global_position,player._gait.stand_height)
 		player._gait._has_hip = false

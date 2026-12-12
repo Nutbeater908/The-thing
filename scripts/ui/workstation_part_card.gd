@@ -3,7 +3,7 @@ const Presentation = preload("res://scripts/ui/part_presentation.gd")
 signal chosen(part: PartData)
 signal details_requested(part: PartData)
 var part: PartData
-func setup(data: PartData) -> void:
+func setup(data: PartData, palette: AssemblyPalette = null) -> void:
 	part = data
 	%Title.text = "[%s] %s" % [Presentation.subtype(data), data.display_name]
 	%SubtypeIcon.texture = data.subtype_icon
@@ -11,12 +11,16 @@ func setup(data: PartData) -> void:
 	%Title.tooltip_text = data.display_name
 	%Cost.text = "费用 —"
 	%Cost.tooltip_text = "费用占位，未接入经济系统"
-	%PreviewPlaceholder.visible = not %Preview.set_part(data)
+	set_palette(palette)
 	%Attributes.text = Presentation.compact_attributes(data)
 	%Description.text = Presentation.introduction(data)
 	%Description.tooltip_text = Presentation.introduction(data)
 	tooltip_text = data.display_name + "\n" + Presentation.details(data, false)
 	%Details.pressed.connect(func(): details_requested.emit(part))
+
+func set_palette(palette: AssemblyPalette) -> void:
+	%PreviewPlaceholder.visible = not %Preview.set_part(part, palette)
+
 
 var _click_start := Vector2.ZERO
 var _click_pending := false

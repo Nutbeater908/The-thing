@@ -99,7 +99,6 @@ func update_aim(aim: Vector2) -> void:
 	if actor.facing < 0.0:
 		# Match the horizontal mirror used in SlicePlayer._draw_parts.
 		shoulder.x = body.bounds.size.x - shoulder.x
-	shoulder.y += actor._body_offset_y
 	pivot.global_position = actor.to_global(shoulder)
 	var aim_delta := aim - pivot.global_position
 	var forward: Vector2 = actor.global_transform.basis_xform(Vector2(actor.facing, 0.0)).normalized()
