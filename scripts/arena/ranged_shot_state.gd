@@ -4,7 +4,9 @@ extends RefCounted
 var _weapon: RangedWeaponData
 var _last_shot := -INF
 var _burst_spread := 0.0
-var _recoil_pitch := 0.0
+# x 为未限幅的角度，y 为每发累加的角速度输入。向上为正。
+var _barrel := Vector2.ZERO
+var _barrel_time := 0.0
 var _mount_slide := 0.0
 var rng := RandomNumberGenerator.new()
 
@@ -25,14 +27,31 @@ func sample_spread_radians(half_angle_deg: float) -> float:
 
 
 func pitch_degrees(time: float) -> float:
-	return _recoil_pitch * _remaining(time, 0.0, _weapon.pitch_recovery_seconds)
-
-
-func barrel_sway_degrees(time: float) -> float:
-	if _weapon.barrel_sway_max_deg <= 0.0 or _weapon.max_burst_spread_deg <= 0.0:
+	var limit := _weapon.barrel_sway_max_deg
+	if limit <= 0.0:
 		return 0.0
-	var amount := _burst_spread_at(time) / _weapon.max_burst_spread_deg
-	return sin(time * TAU * _weapon.barrel_sway_frequency_hz) * amount * _weapon.barrel_sway_max_deg
+	return limit * tanh(_barrel_at(time).x / limit)
+
+
+func sync_barrel(time: float) -> void:
+	_barrel = _barrel_at(time)
+	_barrel_time = time
+
+
+func reset_barrel(time: float) -> void:
+	_barrel = Vector2.ZERO
+	_barrel_time = time
+
+
+func _barrel_at(time: float) -> Vector2:
+	# 连续解：角速度输入按阻尼衰减，偏角同时向准线恢复。绘制次数不影响结果。
+	var elapsed := maxf(0.0, time - _barrel_time)
+	var drag := 1.0 / maxf(0.001, _weapon.barrel_momentum_seconds)
+	var spring := 1.0 / maxf(0.001, _weapon.barrel_return_seconds)
+	var carry := exp(-drag * elapsed)
+	var center := exp(-spring * elapsed)
+	var response := elapsed * center if is_equal_approx(spring, drag) else (carry - center) / (spring - drag)
+	return Vector2(_barrel.x * center + _barrel.y * response, _barrel.y * carry)
 
 
 func mount_slide(time: float) -> float:
@@ -41,7 +60,10 @@ func mount_slide(time: float) -> float:
 
 func record_shot(time: float) -> void:
 	_burst_spread = minf(_burst_spread_at(time) + _weapon.spread_per_shot_deg, _weapon.max_burst_spread_deg)
-	_recoil_pitch = minf(pitch_degrees(time) + _weapon.pitch_per_shot_deg, _weapon.max_recoil_pitch_deg)
+	sync_barrel(time)
+	if _weapon.barrel_sway_max_deg > 0.0:
+		var kick := rng.randf() * _weapon.barrel_impulse_deg_s
+		_barrel.y += kick if rng.randf() < _weapon.barrel_up_chance else -kick
 	_mount_slide = minf(mount_slide(time) + _weapon.mount_slide_per_shot_px, _weapon.max_mount_slide_px)
 	_last_shot = time
 

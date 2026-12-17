@@ -27,6 +27,11 @@ const ShotState = preload("res://scripts/arena/ranged_shot_state.gd")
 @onready var range_value: Label = $HUD/Margin/Box/TargetDistance/Value
 @onready var trace_toggle: CheckButton = $HUD/Margin/Box/TargetDistance/TraceToggle
 @onready var shot_traces: Node2D = $ShotTraces
+@onready var burst_tuning: VBoxContainer = $HUD/BurstTuning
+@onready var burst_panel: PanelContainer = $HUD/BurstTuning/Panel
+@onready var burst_rows: VBoxContainer = $HUD/BurstTuning/Panel/Rows
+var _burst_defaults: Dictionary[StringName, float] = {}
+
 @onready var aim_status: Label = $HUD/Margin/Box/AimStatus
 @onready var aim_reticle: Node2D = $HUD/AimReticle
 @onready var metal_target: StaticBody2D = $MetalTarget
@@ -57,6 +62,8 @@ func _ready() -> void:
 	shot_range_slider.value_changed.connect(_set_test_range)
 	range_slider.value_changed.connect(_set_target_distance)
 	trace_toggle.toggled.connect(_toggle_shot_traces)
+	$HUD/BurstTuning/Toggle.toggled.connect(burst_panel.set_visible)
+	burst_rows.get_node("Reset").pressed.connect(_reset_burst_tuning)
 	aim_reticle.draw.connect(_draw_aim_reticle)
 	notice.text = "瞄准金属靶、地面或空处，比较反馈。"
 
@@ -72,10 +79,12 @@ func _setup_shooting_trial() -> void:
 	shot_range_controls.visible = weapon != null
 	range_controls.visible = weapon != null
 	aim_status.visible = weapon != null
+	burst_tuning.visible = weapon != null
 	if weapon == null:
 		body_label.text = "未装远程武器，可测试移动。"
 		return
 	shot_state = ShotState.new(weapon)
+	_setup_burst_tuning()
 	body_label.text = mount.data.display_name
 	_full_damage_range_fraction = weapon.full_damage_range() / weapon.range_px
 	shot_range_slider.min_value = minf(MIN_TEST_RANGE, weapon.range_px)
@@ -95,6 +104,40 @@ func _setup_shooting_trial() -> void:
 	range_slider.max_value = maxf(100.0, ceilf(weapon.range_px * 1.2))
 	range_slider.set_value_no_signal(metal_target.global_position.x - _target_half_width - _range_origin_x)
 	_set_target_distance(range_slider.value)
+
+
+func _setup_burst_tuning() -> void:
+	for row in burst_rows.get_children():
+		if row is HBoxContainer:
+			var field := row.name
+			var slider: HSlider = row.get_node("Slider")
+			_burst_defaults[field] = weapon.get(field)
+			_show_burst_value(row)
+			slider.value_changed.connect(_change_burst_value.bind(row))
+
+
+func _show_burst_value(row: HBoxContainer) -> void:
+	var slider: HSlider = row.get_node("Slider")
+	var value := float(weapon.get(row.name)) * float(slider.get_meta("display_scale"))
+	slider.set_value_no_signal(value)
+	var label: Label = row.get_node("Value")
+	label.text = String.num(value, step_decimals(slider.step)) + str(slider.get_meta("unit"))
+
+
+func _change_burst_value(value: float, row: HBoxContainer) -> void:
+	var slider: HSlider = row.get_node("Slider")
+	shot_state.sync_barrel(_shot_clock)
+	weapon.set(row.name, value / float(slider.get_meta("display_scale")))
+	if weapon.barrel_sway_max_deg <= 0.0:
+		shot_state.reset_barrel(_shot_clock)
+	_show_burst_value(row)
+
+
+func _reset_burst_tuning() -> void:
+	for field in _burst_defaults:
+		weapon.set(field, _burst_defaults[field])
+		_show_burst_value(burst_rows.get_node(NodePath(field)))
+	shot_state.reset_barrel(_shot_clock)
 
 
 func _set_target_distance(distance: float) -> void:
@@ -204,8 +247,8 @@ func _process(delta: float) -> void:
 	if shot_state == null:
 		return
 	_apply_mount_pose(_shot_clock)
-	aim_status.text = "散布 ±%.2f° · 抬枪 %.2f° · 摆动 %+.2f°" % [
-		_spread_degrees(_shot_clock), shot_state.pitch_degrees(_shot_clock), shot_state.barrel_sway_degrees(_shot_clock)
+	aim_status.text = "散布 ±%.2f° · 枪口偏角 %+.2f°（上扬为正）" % [
+		_spread_degrees(_shot_clock), shot_state.pitch_degrees(_shot_clock)
 	]
 	aim_reticle.queue_redraw()
 	if muzzle_flash.visible and player._aimed_mount != null:
@@ -223,7 +266,7 @@ func _spread_degrees(time: float) -> float:
 
 
 func _apply_mount_pose(time: float) -> void:
-	var upward_pitch := shot_state.pitch_degrees(time) - shot_state.barrel_sway_degrees(time)
+	var upward_pitch := shot_state.pitch_degrees(time)
 	player.set_mounted_recoil(deg_to_rad(upward_pitch), shot_state.mount_slide(time))
 
 
@@ -231,6 +274,10 @@ func _draw_aim_reticle() -> void:
 	if shot_state == null or leaving:
 		return
 	var mouse := get_viewport().get_mouse_position()
+	if burst_panel.is_visible_in_tree() and burst_panel.get_global_rect().has_point(mouse):
+		return
+	if $HUD/BurstTuning/Toggle.get_global_rect().has_point(mouse):
+		return
 	if rate_slider.get_global_rect().has_point(mouse) or shot_range_slider.get_global_rect().has_point(mouse) or range_controls.get_global_rect().has_point(mouse):
 		return
 	var muzzle: Transform2D = player.global_transform * player._mounted_muzzle_transform()

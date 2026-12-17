@@ -33,7 +33,7 @@ func _run() -> void:
 	await physics_frame
 	check(room._fire() == &"unarmed", "missing rifle produces no shot")
 	check(not room.muzzle_flash.visible, "missing rifle produces no flash")
-	check(not room.rate_controls.visible and not room.range_controls.visible and not room.shot_range_controls.visible, "unarmed trial hides shot controls")
+	check(not room.burst_tuning.visible and not room.rate_controls.visible and not room.range_controls.visible and not room.shot_range_controls.visible, "unarmed trial hides shot controls")
 	room.return_to_build()
 	await process_frame
 	assembly.attach(PartsLibrary.get_part(&"rifle_shoulder"), 0, &"shoulder")
@@ -50,6 +50,7 @@ func _run() -> void:
 	check(room.shot_range_slider.value == 2500.0 and room.weapon.range_px == 2500.0, "maximum shot range starts at the resource value")
 	check_shot_distance(room)
 	check_weapon_state(stock)
+	check_burst_panel(room, stock)
 	check(not room.trace_toggle.button_pressed and not room.shot_traces.visible, "shot trace display starts off")
 	player.facing = 1.0
 	player._update_mounted_aim(room.metal_target.global_position)
@@ -57,7 +58,7 @@ func _run() -> void:
 	check(room._fire() == &"metal", "first shot hits the metal target")
 	check(room.target_hits == 1 and is_equal_approx(room.target_damage, stock.shot_damage_scale), "near target records full damage")
 	check(room.shot_traces.get_child_count() == 0, "disabled display does not create a trace")
-	check(room.shot_state.pitch_degrees(room._shot_clock) > 0.0 and room.shot_state.mount_slide(room._shot_clock) > 0.0, "the accepted shot applies recoil after resolving")
+	check(is_zero_approx(room.shot_state.pitch_degrees(room._shot_clock)) and room.shot_state.mount_slide(room._shot_clock) > 0.0, "the accepted shot applies recoil after resolving")
 	check(room.muzzle_flash.visible and room.muzzle_flash.is_playing(), "shot plays muzzle animation")
 	check(room.shot_audio.SHOT.resource_path.ends_with("/full_power_heavy_01.wav") and count_shot_sounds(room) == 1, "full-power shot is queued")
 	check(not has_sound(room, "impact-metal.wav", -4.0), "impact sound waits for the queued shot")
@@ -164,7 +165,7 @@ func check_weapon_state(weapon: RangedWeaponData) -> void:
 	var state := ShotState.new(weapon)
 	var steady := state.spread_degrees(0.0, 0.0, false)
 	check(is_equal_approx(steady, weapon.base_spread_deg), "first shot uses base spread")
-	check(is_zero_approx(state.barrel_sway_degrees(0.0)), "barrel stays steady before firing")
+	check(is_zero_approx(state.pitch_degrees(0.0)), "barrel stays steady before firing")
 	check(weapon.full_damage_range() == 1550.0 and weapon.range_px == 2500.0, "T-R75 uses the intended default range profile")
 	check(is_equal_approx(state.spread_degrees(0.0, 1.0, true) - steady, weapon.movement_spread_deg + weapon.airborne_spread_deg), "running and air change accuracy")
 	var interval := 60.0 / weapon.rounds_per_minute
@@ -172,18 +173,65 @@ func check_weapon_state(weapon: RangedWeaponData) -> void:
 		state.record_shot(float(i) * interval)
 	var last := 8.0 * interval
 	check(is_equal_approx(state.spread_degrees(last, 0.0, false) - steady, weapon.max_burst_spread_deg), "burst spread grows and caps")
-	check(state.pitch_degrees(last) > weapon.pitch_per_shot_deg and state.pitch_degrees(last) <= weapon.max_recoil_pitch_deg, "consecutive shots accumulate bounded pitch")
 	check(is_equal_approx(state.spread_degrees(last + weapon.spread_recovery_delay * 0.5, 0.0, false), steady + weapon.max_burst_spread_deg), "held bloom stays until recovery delay")
-	var crest := (ceilf(last * weapon.barrel_sway_frequency_hz - 0.25) + 0.25) / weapon.barrel_sway_frequency_hz
-	check(state.barrel_sway_degrees(crest) > 0.0 and state.barrel_sway_degrees(crest) <= weapon.barrel_sway_max_deg, "burst sway is visible and bounded")
+	var burst := ShotState.new(weapon)
+	burst.rng.seed = 231
+	var upward := 0
+	var downward := 0
+	var mean_pitch := 0.0
+	for i in 300:
+		var now := i * interval
+		var before := burst.pitch_degrees(now)
+		burst.record_shot(now)
+		check(is_equal_approx(before, burst.pitch_degrees(now)), "each impulse preserves the instantaneous barrel direction")
+		var pitch := burst.pitch_degrees(now + 0.025)
+		upward += int(pitch > 0.01)
+		downward += int(pitch < -0.01)
+		mean_pitch += pitch / 300.0
+		for j in 10:
+			check(absf(burst.pitch_degrees(now + j * interval / 10.0)) <= weapon.barrel_sway_max_deg, "sampled barrel angles stay bounded")
+	check(upward > downward and downward > 0 and mean_pitch > 0.0, "bursts wander in both directions with an overall upward bias")
+	print("BURST_SAMPLE up=", upward, " down=", downward, " mean_deg=", mean_pitch)
 	var settled := last + 1.0
-	check(is_equal_approx(state.spread_degrees(settled, 0.0, false), steady) and is_zero_approx(state.pitch_degrees(settled)) and is_zero_approx(state.barrel_sway_degrees(settled)) and is_zero_approx(state.mount_slide(settled)), "spread and barrel pose return to neutral")
+	check(is_equal_approx(state.spread_degrees(settled, 0.0, false), steady) and is_zero_approx(state.pitch_degrees(settled)) and is_zero_approx(state.mount_slide(settled)), "spread and barrel pose return to neutral")
 	state.rng.seed = 21
 	for i in 100:
 		check(absf(state.sample_spread_radians(steady)) <= deg_to_rad(steady), "each sampled shot stays inside spread")
 	check(is_equal_approx(weapon.damage_at(weapon.full_damage_range()), weapon.shot_damage_scale), "effective range remains full damage")
 	check(is_equal_approx(weapon.damage_at(weapon.range_px), weapon.shot_damage_scale * weapon.min_range_damage_multiplier), "maximum range retains the configured minimum damage")
 	check(is_zero_approx(weapon.damage_at(weapon.range_px + 1.0)), "past maximum range does no damage")
+
+
+func check_burst_panel(room, stock: RangedWeaponData) -> void:
+	var toggle: Button = room.get_node("HUD/BurstTuning/Toggle")
+	check(not room.burst_panel.visible, "burst panel starts collapsed")
+	toggle.button_pressed = true
+	check(room.burst_panel.is_visible_in_tree(), "burst controls expand")
+	for row in room.burst_rows.get_children():
+		if row is HBoxContainer:
+			var slider: HSlider = row.get_node("Slider")
+			var scale_factor := float(slider.get_meta("display_scale"))
+			var original := float(stock.get(row.name))
+			check(is_equal_approx(slider.value, original * scale_factor), "panel reads equipped weapon defaults")
+			slider.value = slider.min_value
+			check(is_equal_approx(float(room.weapon.get(row.name)), slider.value / scale_factor), "panel controls the live trial weapon")
+			check(is_equal_approx(float(stock.get(row.name)), original), "tuning leaves stock untouched")
+	var rows: VBoxContainer = room.burst_rows
+	rows.get_node("barrel_up_chance/Slider").value = 100
+	rows.get_node("barrel_impulse_deg_s/Slider").value = 120
+	rows.get_node("barrel_sway_max_deg/Slider").value = 0.1
+	room.shot_state.rng.seed = 231
+	for i in 30:
+		room.shot_state.record_shot(room._shot_clock)
+	var extreme: float = room.shot_state.pitch_degrees(room._shot_clock + 0.01)
+	check(extreme > 0.09 and extreme <= 0.1, "maximum impulses respect a small live limit with equal time constants")
+	rows.get_node("Reset").pressed.emit()
+	for field in room._burst_defaults:
+		check(is_equal_approx(float(room.weapon.get(field)), float(stock.get(field))), "reset restores each stock parameter")
+	check(is_zero_approx(room.shot_state.pitch_degrees(room._shot_clock + 0.02)), "reset also settles the barrel")
+	# 面板验证里的合成射击不应影响接下来的首发和音频测试。
+	room.shot_state = ShotState.new(room.weapon)
+	toggle.button_pressed = false
 
 
 func check_range_trial(room, weapon: RangedWeaponData) -> void:
@@ -211,19 +259,28 @@ func check_range_trial(room, weapon: RangedWeaponData) -> void:
 	check(await wait_until(func(): return room.shot_traces.get_child_count() == 0, 30), "a visible trace fades and removes itself")
 	room.player.facing = 1.0
 	room.player._update_mounted_aim(target.global_position)
-	# Build a burst at a known sway crest, then fire through the normal ray path.
-	var sample_time := (ceilf(room._shot_clock * weapon.barrel_sway_frequency_hz + 0.75) + 0.25) / weapon.barrel_sway_frequency_hz
+	# 固定种子构造一段连射，用实际枪管和轨迹核对出射方向。
+	var sample_time: float = room._shot_clock + 0.3
+	room.shot_state.rng.seed = 231
 	room._shot_clock = sample_time
 	for i in range(5, 0, -1):
 		room.shot_state.record_shot(sample_time - i * 0.05)
-	var sway: float = room.shot_state.barrel_sway_degrees(sample_time)
 	var recoil: float = room.shot_state.pitch_degrees(sample_time)
+	room.player.facing = -1.0
+	room.player._update_mounted_aim(room.player.global_position + Vector2(-1800, -80))
+	room.player.set_mounted_recoil(0.0, 0.0)
+	var left_axis: Vector2 = room.player._mounted_muzzle_transform().x
+	room._apply_mount_pose(sample_time)
+	var left_bore: Vector2 = room.player._mounted_muzzle_transform().x
+	check(is_equal_approx(left_axis.angle_to(left_bore), deg_to_rad(recoil)), "facing left mirrors the barrel rotation")
+	room.player.facing = 1.0
+	room.player._update_mounted_aim(target.global_position)
 	room.player.set_mounted_recoil(0.0, 0.0)
 	var base_axis: Vector2 = room.player.global_transform.basis_xform(room.player._mounted_transform().x)
 	room._apply_mount_pose(sample_time)
 	var barrel: Transform2D = room.player.global_transform * room.player._mounted_muzzle_transform()
 	var half_angle := deg_to_rad(room._spread_degrees(sample_time))
-	check(sway > 0.0 and is_equal_approx(base_axis.angle_to(barrel.x), deg_to_rad(sway - recoil)), "burst sway visibly rotates the mounted barrel")
+	check(absf(recoil) > 0.001 and is_equal_approx(base_axis.angle_to(barrel.x), -deg_to_rad(recoil)), "burst sway visibly rotates the mounted barrel")
 	check(room._fire() == &"miss" and room.target_hits == 0, "hit scan stops before the out-of-range target")
 	var traces: Array[Node] = room.shot_traces.get_children()
 	var miss_trace := traces.back() as Line2D if not traces.is_empty() else null

@@ -22,6 +22,11 @@ var _shown_paint := Vector2i(-1, -1)
 var _details_part: PartData
 
 func _ready() -> void:
+	preload("res://scripts/foundry/mix.gd").ensure_buses()
+	$StationAmbience.bus = "FoundryScore"
+	$StationAmbience.stream.loop = true
+	$StationAmbience.play()
+	tree_exiting.connect($StationAmbience.stop)
 	%ConfigName.text = _name_loaded
 	library.assign(PartsLibrary.all())
 	for preset: Array in AssemblyPalette.PRESETS:
@@ -49,6 +54,7 @@ func _ready() -> void:
 	%Load.pressed.connect(func(): open_configuration("load"))
 	%QuickSave.pressed.connect(quick_save)
 	%Clear.pressed.connect(func(): confirm_action("清空当前装配？未保存修改会丢失。", clear_configuration))
+	%Deploy.pressed.connect(_open_foundry)
 	%MovementTrial.pressed.connect(_open_movement_trial)
 	%RifleFeedbackTrial.pressed.connect(_open_rifle_feedback_trial)
 	%ZoomIn.pressed.connect(func(): change_zoom(1.1))
@@ -71,6 +77,15 @@ func current_assembly() -> Assembly:
 	return view.assembly
 
 
+func _open_foundry() -> void:
+	if not view.moving.is_empty():
+		%Info.text = "先完成或取消部件移动，再出击"
+		return
+	view.cancel_pending()
+	var mission = load("res://scenes/foundry/foundry.tscn").instantiate()
+	mission.enter_from(self)
+
+
 func _open_movement_trial() -> void:
 	if current_assembly().root_index() < 0:
 		%Info.text = "先装上机身，再进入移动测试场"
@@ -88,6 +103,8 @@ func _open_rifle_feedback_trial() -> void:
 
 
 func on_run_finished(message: String) -> void:
+	if not $StationAmbience.playing:
+		$StationAmbience.play()
 	view.queue_redraw()
 	view.grab_focus()
 	%Info.text = message

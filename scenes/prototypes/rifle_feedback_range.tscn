@@ -81,6 +81,140 @@ mouse_filter = 2
 
 [node name="AimReticle" type="Node2D" parent="HUD" index="0"]
 
+[node name="BurstTuning" type="VBoxContainer" parent="HUD"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -370.0
+offset_right = -16.0
+offset_top = 16.0
+mouse_filter = 2
+
+[node name="Toggle" type="Button" parent="HUD/BurstTuning"]
+size_flags_horizontal = 8
+focus_mode = 0
+toggle_mode = true
+text = "连射调参"
+
+[node name="Panel" type="PanelContainer" parent="HUD/BurstTuning"]
+visible = false
+mouse_filter = 0
+
+[node name="Rows" type="VBoxContainer" parent="HUD/BurstTuning/Panel"]
+
+[node name="barrel_impulse_deg_s" type="HBoxContainer" parent="HUD/BurstTuning/Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_impulse_deg_s"]
+custom_minimum_size = Vector2(104, 0)
+text = "单发冲量"
+
+[node name="Slider" type="HSlider" parent="HUD/BurstTuning/Panel/Rows/barrel_impulse_deg_s"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+min_value = 0
+max_value = 120
+step = 0.1
+tooltip_text = "每一发随机增加的角速度上限。"
+metadata/display_scale = 1.0
+metadata/unit = "°/s"
+
+[node name="Value" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_impulse_deg_s"]
+custom_minimum_size = Vector2(82, 0)
+horizontal_alignment = 2
+
+[node name="barrel_up_chance" type="HBoxContainer" parent="HUD/BurstTuning/Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_up_chance"]
+custom_minimum_size = Vector2(104, 0)
+text = "上扬概率"
+
+[node name="Slider" type="HSlider" parent="HUD/BurstTuning/Panel/Rows/barrel_up_chance"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+min_value = 0
+max_value = 100
+step = 1
+tooltip_text = "提高后，持续开火更容易向上偏。"
+metadata/display_scale = 100.0
+metadata/unit = "%"
+
+[node name="Value" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_up_chance"]
+custom_minimum_size = Vector2(82, 0)
+horizontal_alignment = 2
+
+[node name="barrel_sway_max_deg" type="HBoxContainer" parent="HUD/BurstTuning/Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_sway_max_deg"]
+custom_minimum_size = Vector2(104, 0)
+text = "最大偏角"
+
+[node name="Slider" type="HSlider" parent="HUD/BurstTuning/Panel/Rows/barrel_sway_max_deg"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+min_value = 0
+max_value = 15
+step = 0.01
+tooltip_text = "枪口相对当前瞄准方向的偏转上限。"
+metadata/display_scale = 1.0
+metadata/unit = "°"
+
+[node name="Value" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_sway_max_deg"]
+custom_minimum_size = Vector2(82, 0)
+horizontal_alignment = 2
+
+[node name="barrel_momentum_seconds" type="HBoxContainer" parent="HUD/BurstTuning/Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_momentum_seconds"]
+custom_minimum_size = Vector2(104, 0)
+text = "动量保持"
+
+[node name="Slider" type="HSlider" parent="HUD/BurstTuning/Panel/Rows/barrel_momentum_seconds"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+min_value = 10
+max_value = 500
+step = 1
+tooltip_text = "数值越大，上一发留下的角速度衰减越慢。"
+metadata/display_scale = 1000.0
+metadata/unit = " ms"
+
+[node name="Value" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_momentum_seconds"]
+custom_minimum_size = Vector2(82, 0)
+horizontal_alignment = 2
+
+[node name="barrel_return_seconds" type="HBoxContainer" parent="HUD/BurstTuning/Panel/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_return_seconds"]
+custom_minimum_size = Vector2(104, 0)
+text = "回正时间常数"
+
+[node name="Slider" type="HSlider" parent="HUD/BurstTuning/Panel/Rows/barrel_return_seconds"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+min_value = 10
+max_value = 500
+step = 1
+tooltip_text = "数值越大，松开扳机后枪口越慢回到准线。"
+metadata/display_scale = 1000.0
+metadata/unit = " ms"
+
+[node name="Value" type="Label" parent="HUD/BurstTuning/Panel/Rows/barrel_return_seconds"]
+custom_minimum_size = Vector2(82, 0)
+horizontal_alignment = 2
+
+[node name="Reset" type="Button" parent="HUD/BurstTuning/Panel/Rows"]
+focus_mode = 0
+text = "恢复武器连射默认值"
+
 [node name="MetalTarget" type="StaticBody2D" parent="." index="20"]
 position = Vector2(560, 256)
 collision_layer = 2048

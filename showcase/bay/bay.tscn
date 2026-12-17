@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://showcase/bay/bay.gd" id="1"]
+[ext_resource type="Script" path="res://showcase/bay/shop.gd" id="2"]
+[ext_resource type="Script" path="res://showcase/bay/interface.gd" id="3"]
+[ext_resource type="Theme" path="res://resources/ui/workstation/workstation_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/mechanical_panel.tscn" id="panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/components/toolbar_frame.tscn" id="bar"]
+
+[node name="AssemblyBay" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Shop" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Suspended" type="Node3D" parent="."]
+
+[node name="Trial" type="Node3D" parent="."]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+near = 0.05
+far = 90.0
+fov = 35.0
+
+[node name="Layer" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="Layer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+script = ExtResource("3")
+
+[node name="Top" parent="Layer/HUD" instance=ExtResource("bar")]
+layout_mode = 0
+offset_right = 1440.0
+offset_bottom = 54.0
+mouse_filter = 0
+
+[node name="Bottom" parent="Layer/HUD" instance=ExtResource("bar")]
+layout_mode = 0
+offset_top = 846.0
+offset_right = 1440.0
+offset_bottom = 900.0
+mouse_filter = 0
+
+[node name="Left" parent="Layer/HUD" instance=ExtResource("panel")]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 64.0
+offset_right = 342.0
+offset_bottom = 836.0
+mouse_filter = 0
+
+[node name="Right" parent="Layer/HUD" instance=ExtResource("panel")]
+layout_mode = 0
+offset_left = 1138.0
+offset_top = 64.0
+offset_right = 1432.0
+offset_bottom = 836.0
+mouse_filter = 0
+
+[node name="RoomTone" type="AudioStreamPlayer" parent="."]
+
+[node name="Latch" type="AudioStreamPlayer" parent="."]
+max_polyphony = 4

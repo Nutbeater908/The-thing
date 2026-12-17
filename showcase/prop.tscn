@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://showcase/prop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://showcase/B8-B.glb" id="2"]
+
+[node name="Inspection" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Model" parent="." instance=ExtResource("2")]
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+
+[node name="Caption" type="Label" parent="."]
+offset_left = 44.0
+offset_top = 40.0
+theme_override_colors/font_color = Color(1,0.76,0.35,1)
+theme_override_font_sizes/font_size = 24
+text = "B8-B    /    供弹与抛壳     ·     待审"
+
+[node name="Keys" type="Label" parent="."]
+offset_left = 44.0
+offset_top = 645.0
+text = "左键拖动旋转    /    滚轮缩放    /    空格暂停或继续    /    F10 返回"

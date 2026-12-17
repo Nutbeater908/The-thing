@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="AudioStream" path="res://audio/foundry/idle.ogg" id="station_sound"]
 [ext_resource type="PackedScene" path="res://scenes/ui/components/mechanical_panel.tscn" id="mechanical_panel"]
 [ext_resource type="Script" path="res://scripts/ui/assembly_workstation.gd" id="script"]
 [ext_resource type="Theme" path="res://resources/ui/workstation/workstation_theme.tres" id="theme"]
@@ -20,6 +21,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
+
+[node name="StationAmbience" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("station_sound")
+volume_db = -15.0
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -354,6 +359,14 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "清空配置"
 
+
+[node name="Deploy" type="Button" parent="Layout/BottomBar/Margin/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "出击  ▸"
+tooltip_text = "前往灰炉转运站。空装配可直接借用试制机体。"
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(98, 38)
 
 [node name="MovementTrial" type="Button" parent="Layout/BottomBar/Margin/Row"]
 unique_name_in_owner = true

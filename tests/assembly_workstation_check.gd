@@ -81,6 +81,9 @@ func run() -> void:
 		var saved := Blueprint.to_dict(assembly)
 		var decoded := Store.decode({"blueprint": saved}, library)
 		check(decoded.ok and Blueprint.to_dict(decoded.assembly) == saved, "combined rifle saves as one part")
+	# 先让整备站离树，再给音频线程释放刚恢复播放的循环音轨。
+	screen.queue_free()
+	await create_timer(0.4).timeout
 	print("ASSEMBLY_WORKSTATION_CHECK ","PASS" if failures.is_empty() else "FAIL",failures)
 	quit(0 if failures.is_empty() else 1)
 

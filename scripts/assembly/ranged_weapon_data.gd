@@ -22,13 +22,18 @@ const MIN_RPM := 50.0
 @export_range(0.0, 3.0, 0.01, "suffix:s") var spread_recovery_seconds := 0.22
 
 @export_group("后坐与回正")
-## 抬枪和枪架后移各自恢复。两者在本发完成判定后才累积。
-@export_range(0.0, 30.0, 0.01, "degrees") var pitch_per_shot_deg := 0.0
-@export_range(0.0, 30.0, 0.01, "degrees") var max_recoil_pitch_deg := 0.0
-@export_range(0.0, 3.0, 0.01, "suffix:s") var pitch_recovery_seconds := 0.24
-## 枪管可见摆动的最大角度和频率。幅度随连射累积和回正。
+## 每发结算后叠加随机角速度。实际力度在零与此值之间。
+@export_range(0, 120, 0.1, "suffix:°/s") var barrel_impulse_deg_s := 24.0
+## 向上施加冲量的概率。0.5 时上下均衡。
+@export_range(0, 1, 0.01) var barrel_up_chance := 0.75
+## 枪口相对瞄准线的最大偏角，越接近边界，外移越缓。
 @export_range(0.0, 15.0, 0.01, "degrees") var barrel_sway_max_deg := 0.0
-@export_range(0.1, 12.0, 0.1, "suffix:Hz") var barrel_sway_frequency_hz := 3.2
+## 动量衰减的时间常数，越大越能保留上一发的运动。
+@export_range(0.01, 0.5, 0.001, "suffix:s") var barrel_momentum_seconds := 0.04
+## 偏角回正的时间常数，越大回正越慢。
+@export_range(0.01, 0.5, 0.001, "suffix:s") var barrel_return_seconds := 0.05
+
+@export_group("枪架与机体后坐")
 @export_range(0.0, 40.0, 0.1, "suffix:px") var mount_slide_per_shot_px := 0.0
 @export_range(0.0, 40.0, 0.1, "suffix:px") var max_mount_slide_px := 0.0
 @export_range(0.0, 3.0, 0.005, "suffix:s") var mount_slide_recovery_seconds := 0.085
