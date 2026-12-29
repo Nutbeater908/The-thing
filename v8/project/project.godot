@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="The Thing - Unified Parts 1219 V8"
+config/tags=PackedStringArray("main", "r6", "v8")
 run/main_scene="res://launch.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

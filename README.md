@@ -8,9 +8,9 @@
 
 ## 快速启动
 
-仓库提供源码和资源，不含 Windows 可执行文件。
+仓库提供源码和资源，不含 Windows 试玩包。Windows 用户下载或克隆完整仓库后，可以双击根目录的 [Open-V8-Editor.cmd](Open-V8-Editor.cmd) 打开 V8 编辑器，或用 [Run-V8-Source.cmd](Run-V8-Source.cmd) 从源码进入主菜单。两者都需要 [Godot 4.7.1 stable](v8/README.md#启动)。
 
-1. 下载或克隆完整仓库，在 Godot 项目管理器中导入 [**`v8/project/project.godot`**](v8/project/project.godot)。选择名称为 `The Thing - Unified Parts 1219 V8` 的工程。仓库根目录的同名文件会打开早期技术预览。
+1. 手动启动时，在 Godot 项目管理器中导入 [**`v8/project/project.godot`**](v8/project/project.godot)。选择名称为 `The Thing - Unified Parts 1219 V8` 的工程。仓库根目录的同名文件会打开早期技术预览。
 2. 等待资源导入完成，在编辑器中按 `F5` 进入主菜单。默认使用 Forward+，需要 OpenGL 兼容模式时参见[启动说明](v8/README.md#启动)。
 
 ## 第一场战术演习

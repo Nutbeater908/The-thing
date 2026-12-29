@@ -12,6 +12,8 @@
 
 ## 选对工程
 
+Windows 可用根目录的 [Open-V8-Editor.cmd](../Open-V8-Editor.cmd) 打开编辑器，或用 [Run-V8-Source.cmd](../Run-V8-Source.cmd) 直接运行源码。两个入口都跳过旧工程和试玩包。
+
 导入 [`v8/project/project.godot`](../v8/project/project.godot)。项目管理器中显示的名称是 `The Thing - Unified Parts 1219 V8`。启动后可以看到「战术竞技场」「机体装配」「自由靶场」和「新建生涯」。
 
 仓库根目录同名文件打开的是早期技术预览。如果看到「三维装配台」「B8-B 动作预览」等分立入口，请回到项目管理器，按上面的路径重新选择。

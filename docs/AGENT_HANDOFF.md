@@ -40,7 +40,7 @@ godot --headless --path project -- --audit --arena-check --r6
 
 ## 两个容易误判的地方
 
-- **运行的版本。** Windows [启动脚本](../v8/play/Start-Arena.cmd)优先寻找 `TheThing-V8-Arena-R6.exe`。编辑器的[默认导出路径](../v8/project/export_presets.cfg)文件名仍是 `TheThing-V8-Integrated.exe`。复查源码时直接启动隔离工程。需要生成 R6 包时按[导出命令](../v8/README.md#导出和验证)明确指定文件名。
-- **数据位置。** 保护演习的 `user://arena_outfits.cfg`、生涯的 `user://career_v8/records/` 或导出版的 `play/career_v8/records/`，以及 `play/content-edits.json` 和备份。不要把个人覆盖值当成发行默认值。
+- **运行的版本。** Windows [源码入口](../Run-V8-Source.cmd)直接运行 V8 工程。[试玩脚本](../v8/play/Start-Arena.cmd)优先从 `play/` 启动 R6 试玩包。[Drive 预设](../v8/project/export_presets.cfg)默认输出 `v8/build/TheThing-V8-Arena-R6.exe`。按[导出说明](../v8/README.md#导出和验证)验证新包，发布前不覆盖现有试玩。
+- **数据位置。** 保护演习的 `user://arena_outfits.cfg`、生涯的 `user://career_v8/records/` 或导出版的 `play/career_v8/records/`，以及 `play/content-edits.json` 和备份。验证新构建时，生涯和改值跟随构建包目录。验证双渲染入口时保留父目录主包与 `R6-GL/` 中的同名兼容包，[便携路径逻辑](../v8/project/showcase/portable.gd)据此共用父目录。不要把个人覆盖值当成发行默认值。
 
 [文档首页](README.md) · [早期交接与原型档案](archive/README.md)
