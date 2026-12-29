@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "diesel_s"
+display_name = "增压发动机"
+short_name = "增压机"
+description = "提高起步出力与持续速度，机匣更脆弱。"
+role = "ENG"
+points = 4
+drag_mm = 11.0
+speed_factor = 1.085
+thrust_factor = 1.21

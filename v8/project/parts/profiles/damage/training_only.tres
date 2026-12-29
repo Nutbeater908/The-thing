@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ThingTrainingRules" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/training_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+target_hp = 100.0
+hit_points = 24.0
+falloff_start_m = 450.0
+end_ratio = 0.5
+respawn_seconds = 2.4

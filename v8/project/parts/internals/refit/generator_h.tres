@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "generator_h"
+display_name = "隔振发电总成"
+short_name = "隔振机组"
+description = "带抗震护架，单次贯穿较难停电，转向出力略减。"
+role = "GEN"
+points = 8
+drag_mm = 15.0
+traverse_factor = 0.96

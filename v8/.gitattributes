@@ -1,0 +1,13 @@
+# Keep Godot sources and imported payloads byte-for-byte intact.
+project/** -text
+*.bin binary
+*.zst binary
+*.cube binary
+*.glb binary
+*.res binary
+*.scn binary
+*.png binary
+*.jpg binary
+*.wav binary
+*.ogg binary
+*.cmd text eol=crlf

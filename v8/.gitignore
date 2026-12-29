@@ -1,0 +1,10 @@
+/play/*
+!/play/Start-Arena*.cmd
+!/play/Start-Content-Editor.cmd
+!/play/R6-GL/
+/play/R6-GL/*
+!/play/R6-GL/override.cfg
+/logs/
+/project/.godot/
+*.tmp
+*.bak

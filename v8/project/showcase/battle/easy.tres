@@ -1,0 +1,38 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://showcase/battle/rules.gd" id="1"]
+[ext_resource type="Script" path="res://showcase/combat/rules.gd" id="2"]
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="3"]
+
+[sub_resource type="Resource" id="Pilot_easy"]
+script = ExtResource("2")
+notice = 2.2
+reacquire = 1.2
+track_delay = 0.35
+extrapolate = 0.05
+aim_for_modules = false
+burst_size = 2
+rest = 2.0
+
+[sub_resource type="Resource" id="Armor_light"]
+script = ExtResource("3")
+part_id = "exercise_light"
+display_name = "轻型训练装甲"
+short_name = "训练甲"
+cabin_id = "cab"
+front = 24.0
+side = 22.0
+rear = 20.0
+
+[resource]
+script = ExtResource("1")
+duration = 210.0
+capture_time = 8.0
+score_goal = 60.0
+player_dp = 800
+ally_arrivals = PackedFloat32Array(0, 0, 0, 0, 20, 40, 65)
+enemy_arrivals = PackedFloat32Array(0, 0, 25, 42, 60)
+ally_limit = 4
+enemy_limit = 2
+enemy_armor = SubResource("Armor_light")
+enemy_pilot = SubResource("Pilot_easy")

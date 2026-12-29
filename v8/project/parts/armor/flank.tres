@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingArmor" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "flank"
+display_name = "侧面加强装甲"
+short_name = "侧面加强"
+description = "机舱正面 38 mm，侧面 58 mm，后部 35 mm。"
+cabin_id = "cab"
+cost = 910
+front = 38.0
+side = 58.0
+rear = 35.0

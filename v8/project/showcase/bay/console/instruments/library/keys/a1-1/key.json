@@ -1,0 +1,17 @@
+{
+  "center": 1.0,
+  "construction": "嵌装压圈",
+  "default": 0.0,
+  "finish": "灰绿烤漆",
+  "frame": 0.0,
+  "height": 99.0,
+  "id": "A1",
+  "key": 88.5,
+  "lamp": -90.5,
+  "material": 1,
+  "name": "瞬时键 · 嵌装压圈 · 灰绿烤漆",
+  "slot": 0.0,
+  "stroke": 4.104,
+  "type": "瞬时键",
+  "width": 286.0
+}

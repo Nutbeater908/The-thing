@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ThingMobility" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/mobility_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+forward = 6.0
+reverse = 4.0
+strafe = 3.6
+acceleration = 12.0
+brake = 16.0
+yaw_speed_deg = 135.0
+yaw_accel_deg = 900.0
+reversal_accel_deg = 635.0
+fine_accel_deg = 1250.0
+fine_angle_deg = 20.0
+walk_time = 0.335
+stride_time = 0.216
+side_time = 0.194
+spin_time = 0.208
+minimum_time = 0.157
+transfer = 0.025
+lead = 0.50
+hip_limit_deg = 39.0
+lift_height = 0.32
+lean = 0.065
+roll = 0.048
+impact = 1.85
+b_rate = 3.2
+b_lift_m = 0.40
+b_rest_deg = 16.0
+b_side_seconds = 0.225
+b_turn_seconds = 0.263
+b_slow_seconds = 0.385
+c_rate = 2.8
+c_lift_m = 0.46
+c_rest_deg = 18.0
+c_forward_m = 2.15
+c_side_m = 1.29
+c_reach_m = 1.34
+limp_speed = 2.0
+limp_turn = 60.0

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+[ext_resource type="StyleBox" path="res://resources/ui/workstation/bar_center.tres" id="style"]
+[ext_resource type="Texture2D" path="res://art/ui/workstation_preview_v1/bar.png" id="bar"]
+[sub_resource type="AtlasTexture" id="Left"]
+atlas = ExtResource("bar")
+region = Rect2(0, 0, 40, 54)
+[sub_resource type="AtlasTexture" id="Right"]
+atlas = ExtResource("bar")
+region = Rect2(472, 0, 40, 54)
+
+[node name="ToolbarFrame" type="Panel"]
+custom_minimum_size = Vector2(0, 54)
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("style")
+
+[node name="Left" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 54.0
+mouse_filter = 2
+texture = SubResource("Left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Right" type="TextureRect" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_right = 0.0
+offset_bottom = 54.0
+mouse_filter = 2
+texture = SubResource("Right")
+expand_mode = 1
+stretch_mode = 5

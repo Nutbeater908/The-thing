@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "t2_hip_r"
+display_name = "右承载髋驱动"
+short_name = "右髋"
+description = "T2 加强髋座。单侧停机后可由另一腿拖行。"
+role = "R"
+points = 8
+drag_mm = 3.0

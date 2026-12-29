@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ThingCatalog" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/catalog.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/cabins/cast_cabin.tres" id="cab"]
+[ext_resource type="Resource" path="res://parts/frames/standard_frame.tres" id="frame"]
+[ext_resource type="Resource" path="res://parts/legs/heavy_reverse.tres" id="heavy"]
+[ext_resource type="Resource" path="res://parts/legs/standard_reverse.tres" id="preview"]
+[ext_resource type="Resource" path="res://parts/armor/original.tres" id="original"]
+[ext_resource type="Resource" path="res://parts/armor/reinforced.tres" id="reinforced"]
+[ext_resource type="Resource" path="res://parts/profiles/damage/common.tres" id="protection"]
+[ext_resource type="Resource" path="res://parts/profiles/quote/standard.tres" id="quote"]
+[ext_resource type="Resource" path="res://parts/weapons/b8b_ap.tres" id="ap"]
+[ext_resource type="Resource" path="res://parts/weapons/b8b_fast.tres" id="fast"]
+[ext_resource type="Resource" path="res://parts/weapons/ss11.tres" id="ss11"]
+[ext_resource type="Resource" path="res://parts/armor/flank.tres" id="flank"]
+[ext_resource type="Resource" path="res://parts/armor/heavy.tres" id="heavyarmor"]
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="plate_type"]
+[ext_resource type="Resource" path="res://parts/weapons/b8b.tres" id="weapon"]
+[ext_resource type="Script" path="res://parts/definitions/weapon_definition.gd" id="weapon_type"]
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="module_type"]
+[ext_resource type="Resource" path="res://parts/internals/engine.tres" id="mod_engine"]
+[ext_resource type="Resource" path="res://parts/internals/generator.tres" id="mod_generator"]
+[ext_resource type="Resource" path="res://parts/internals/fuel_tank.tres" id="mod_fuel_tank"]
+[ext_resource type="Resource" path="res://parts/internals/radiator.tres" id="mod_radiator"]
+[ext_resource type="Resource" path="res://parts/internals/battery.tres" id="mod_battery"]
+[ext_resource type="Resource" path="res://parts/internals/magazine.tres" id="mod_magazine"]
+[ext_resource type="Resource" path="res://parts/internals/feeder.tres" id="mod_feeder"]
+[ext_resource type="Resource" path="res://parts/internals/bus.tres" id="mod_bus"]
+[ext_resource type="Resource" path="res://parts/internals/optics.tres" id="mod_optics"]
+[ext_resource type="Resource" path="res://parts/internals/pilot.tres" id="mod_pilot"]
+[ext_resource type="Resource" path="res://parts/internals/left_hip.tres" id="mod_left_hip"]
+[ext_resource type="Resource" path="res://parts/internals/right_hip.tres" id="mod_right_hip"]
+[ext_resource type="Resource" path="res://parts/internals/gun.tres" id="mod_gun"]
+[ext_resource type="Resource" path="res://parts/internals/belt.tres" id="mod_belt"]
+
+[resource]
+script = ExtResource("1")
+cabin = ExtResource("cab")
+frame = ExtResource("frame")
+combat_leg = ExtResource("heavy")
+preview_leg = ExtResource("preview")
+original = ExtResource("original")
+reinforced = ExtResource("reinforced")
+protection = ExtResource("protection")
+quote = ExtResource("quote")
+weapons = Array[ExtResource("weapon_type")]([ExtResource("weapon"),ExtResource("ap"),ExtResource("fast"),ExtResource("ss11")])
+extra_armor = Array[ExtResource("plate_type")]([ExtResource("flank"),ExtResource("heavyarmor")])
+player_default = ExtResource("weapon")
+guard_default = ExtResource("weapon")
+internals = Array[ExtResource("module_type")]([ExtResource("mod_engine"), ExtResource("mod_generator"), ExtResource("mod_fuel_tank"), ExtResource("mod_radiator"), ExtResource("mod_battery"), ExtResource("mod_magazine"), ExtResource("mod_feeder"), ExtResource("mod_bus"), ExtResource("mod_optics"), ExtResource("mod_pilot"), ExtResource("mod_left_hip"), ExtResource("mod_right_hip"), ExtResource("mod_gun"), ExtResource("mod_belt")])

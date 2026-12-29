@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "diesel_h"
+display_name = "重载发动机"
+short_name = "重载机"
+description = "加强机匣提高抗损，适合持续顶住正面。"
+role = "ENG"
+points = 8
+drag_mm = 18.0
+thrust_factor = 0.97

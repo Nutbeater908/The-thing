@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThingAmmo" format=3]
+[ext_resource type="Script" path="res://parts/definitions/ammunition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+label = "HEAT"
+flight_speed = 400.0
+shaped_charge = true
+bounce_deg = 90.0
+penetration_mm = PackedVector2Array(0, 98, 900, 98)
+jet_length = 1.45
+jet_falloff = 0.47
+fragment_count = 9
+fragment_spread_deg = 34.0
+fragment_reach = 1.45
+fragment_damage = 2
+fragment_limit = 2

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ThingAmmo" format=3]
+[ext_resource type="Script" path="res://parts/definitions/ammunition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+label = "AP-T"
+penetration_mm = PackedVector2Array(0, 40, 150, 38, 300, 36, 450, 32, 600, 28, 900, 20)
+bounce_deg = 70.0
+full_damage_mm = 8.0
+fragment_count = 4
+fragment_spread_deg = 17.0
+fragment_reach = 0.75
+fragment_limit = 1

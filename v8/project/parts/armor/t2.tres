@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingArmor" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "t2"
+display_name = "T2 重型战斗装甲"
+short_name = "重型战斗"
+description = "驾驶舱鼻甲 72 mm，上斜甲 54 mm，侧甲 46 mm，动力舱尾板 32 mm。"
+cabin_id = "cab_t2"
+front = 72.0
+side = 46.0
+rear = 32.0
+sections = {"main": 54.0, "cheek": 52.0, "lower": 42.0, "belly": 18.0, "cooler": 25.0, "sponson": 64.0}

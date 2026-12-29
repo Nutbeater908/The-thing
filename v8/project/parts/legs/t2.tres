@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ThingLeg" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/leg_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/mobility/t2.tres" id="drive"]
+
+[resource]
+script = ExtResource("1")
+part_id = "foreman_drive"
+display_name = "T2 承载腿"
+short_name = "T2"
+description = "加强髋座和双组液压连杆，牺牲换向速度。"
+socket_family = "saddle.02"
+rig_key = "foreman"
+hip = Vector3(-0.003,-0.836,0.640)
+knee = Vector3(-0.800,-1.449,0.894)
+ankle = Vector3(-0.072,-2.779,0.894)
+mobility = ExtResource("drive")
+walker_layout = "res://showcase/t2/geometry/body.json"

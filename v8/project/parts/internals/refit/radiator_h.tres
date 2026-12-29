@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingRadiator" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/radiator_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "radiator_h"
+display_name = "分路散热器"
+short_name = "双回路"
+description = "两组冷却回路，击毁后仍保留 85% 行驶速度，正常转向稍慢。"
+role = "RAD"
+points = 5
+drag_mm = 7.0
+damaged_speed_ratio = 0.85
+traverse_factor = 0.96

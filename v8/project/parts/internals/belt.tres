@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "BELT"
+display_name = "外部弹链"
+short_name = "弹链"
+description = "向机炮送弹，失效时断供"
+role = "BELT"
+points = 2
+drag_mm = 0.0

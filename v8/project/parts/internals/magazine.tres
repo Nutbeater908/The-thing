@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "MAG"
+display_name = "弹箱"
+short_name = "弹箱"
+description = "存放机炮弹药，失效时断供"
+role = "MAG"
+points = 4
+drag_mm = 12.0

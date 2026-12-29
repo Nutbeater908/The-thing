@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ThingWeapon" format=3 uid="uid://fx5t18bcw7bl"]
+
+[ext_resource type="Script" uid="uid://bs3s6l8pujd5f" path="res://parts/definitions/weapon_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://showcase/combat/b8b_mount.tscn" id="2"]
+[ext_resource type="Resource" path="res://parts/ammunition/ap_t.tres" id="3"]
+[ext_resource type="Resource" path="res://parts/ammunition/calibration.tres" id="4"]
+[ext_resource type="AudioStream" uid="uid://qmubldu3w0j4" path="res://showcase/combat/full_power_heavy_01.wav" id="5"]
+[ext_resource type="AudioStream" uid="uid://bpgfpw5bgud3x" path="res://showcase/combat/impact-metal.wav" id="6"]
+[ext_resource type="AudioStream" uid="uid://l1lo48336eem" path="res://showcase/combat/impact-packed-earth.wav" id="7"]
+
+[ext_resource type="Resource" path="res://parts/profiles/mounts/r04.tres" id="r04"]
+
+[resource]
+script = ExtResource("1")
+part_id = "b8b_r02"
+display_name = "B8-B 机炮"
+short_name = "B8-B"
+description = "20mm口径R04 通用机炮，可靠的反轻型单位武器。"
+socket_family = "cabin.r04"
+mount_profile = ExtResource("r04")
+cost = 669
+assembly = ExtResource("2")
+primary = ExtResource("3")
+calibration = ExtResource("4")
+shot = ExtResource("5")
+metal_hit = ExtResource("6")
+ground_hit = ExtResource("7")
+rpm = 200.0
+maximum_range = 900.0

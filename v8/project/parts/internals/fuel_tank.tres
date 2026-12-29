@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "FUEL"
+display_name = "燃油箱"
+short_name = "油箱"
+description = "向发动机供油，失效时中断主发电"
+role = "FUEL"
+points = 4
+drag_mm = 4.0

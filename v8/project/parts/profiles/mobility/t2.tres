@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThingMobility" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/mobility_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+forward = 4.8
+reverse = 3.2
+strafe = 2.75
+acceleration = 8.6
+brake = 12.8
+yaw_speed_deg = 104.0
+yaw_accel_deg = 680.0
+reversal_accel_deg = 525.0
+fine_accel_deg = 1060.0
+c_rate = 2.6
+c_lift_m = 0.4
+limp_speed = 1.75
+limp_turn = 48.0

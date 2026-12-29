@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ThingAmmo" format=3]
+[ext_resource type="Script" path="res://parts/definitions/ammunition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+label = "校验弹"
+penetration_mm = PackedVector2Array(0, 62, 900, 62)
+bounce_deg = 70.0
+full_damage_mm = 8.0

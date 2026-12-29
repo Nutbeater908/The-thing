@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThingLeg" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/leg_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/mobility/heavy.tres" id="drive"]
+
+[resource]
+script = ExtResource("1")
+part_id = "foundry"
+cost = 420
+display_name = "重型逆关节腿"
+short_name = "重腿"
+description = "当前出击用双腿。"
+socket_family = "saddle.02"
+rig_key = "foundry"
+hip = Vector3(0.062, -0.902, 0.72)
+knee = Vector3(-1.396,-1.125,0)
+pitch_degrees = PackedInt32Array(0, -24, -110)
+mobility = ExtResource("drive")
+walker_layout = "res://showcase/walker/walker_v2.json"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "BUS"
+display_name = "配电组件"
+short_name = "配电器"
+description = "向各系统供电，失效时全机断电"
+role = "BUS"
+points = 4
+drag_mm = 8.0

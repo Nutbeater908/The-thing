@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "R"
+display_name = "右髋电驱"
+short_name = "右髋"
+description = "右腿驱动，单侧失效后拖行"
+role = "R"
+points = 6
+drag_mm = 0.0

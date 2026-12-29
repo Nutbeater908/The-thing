@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="module.gd" id="1"]
+[ext_resource type="Texture2D" path="strip.png" id="2"]
+[ext_resource type="AudioStream" path="act.wav" id="3"]
+[ext_resource type="AudioStream" path="alt.wav" id="4"]
+[ext_resource type="AudioStream" path="tick.wav" id="5"]
+[node name="Instrument" type="Control"]
+custom_minimum_size = Vector2(36, 36)
+offset_right = 120.0
+offset_bottom = 120.0
+script = ExtResource("1")
+profile = {"family":"旋钮","finish":"灰绿烤漆","id":"r1-1","name":"连续旋钮 · 灰绿烤漆","style":"连续旋钮","usage":"上下或左右拖动连续调节，也可滚轮微调或点击刻度。","version":"1.0.0"}
+atlas = ExtResource("2")
+act = ExtResource("3")
+alt = ExtResource("4")
+tick = ExtResource("5")
+legend = "LINE 03"

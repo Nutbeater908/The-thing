@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ThingQuote" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/quote_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+frame_and_legs = 2023
+power = 1889
+optics = 405
+assembly = 605

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "bus_h"
+display_name = "双路配电板"
+short_name = "双路配电"
+description = "局部损坏仍能供电，重量略增。"
+role = "BUS"
+points = 6
+drag_mm = 10.0
+speed_factor = 0.98

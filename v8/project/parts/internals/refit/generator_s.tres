@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "generator_s"
+display_name = "高响应发电总成"
+short_name = "快响应"
+description = "改善急转，设备受损后更易停机。"
+role = "GEN"
+points = 4
+drag_mm = 9.0
+traverse_factor = 1.13

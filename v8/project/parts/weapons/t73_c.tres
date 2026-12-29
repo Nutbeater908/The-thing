@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ThingWeapon" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/weapon_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://showcase/combat/t73_mount.tscn" id="2"]
+[ext_resource type="Resource" path="res://parts/ammunition/t73_heat.tres" id="3"]
+[ext_resource type="Resource" path="res://parts/profiles/mounts/r05.tres" id="4"]
+[ext_resource type="AudioStream" path="res://showcase/combat/full_power_heavy_01.wav" id="5"]
+[ext_resource type="AudioStream" path="res://showcase/combat/ss11/sound/metal.wav" id="6"]
+[ext_resource type="AudioStream" path="res://showcase/combat/ss11/sound/ground.wav" id="7"]
+
+[resource]
+script = ExtResource("1")
+part_id = "t73_c"
+display_name = "T73-C 纵轴转鼓低压炮"
+short_name = "T73-C"
+description = "T2 专用 R05 独立武器舱。单发破甲，纵轴转鼓自动装填。"
+socket_family = "cabin.r05"
+cost = 1450
+assembly = ExtResource("2")
+primary = ExtResource("3")
+mount_profile = ExtResource("4")
+guidance_mode = 2
+round_count = 8
+flight_fall = 9.8
+shot = ExtResource("5")
+metal_hit = ExtResource("6")
+ground_hit = ExtResource("7")
+shot_pitch = 0.61
+flash_seconds = 0.082
+flash_color = Color(1, 0.71, 0.42, 1)
+rpm = 12.0
+maximum_range = 900.0
+base_cone = 0.10
+move_cone = 0.18
+bloom_per_round = 0.0
+max_bloom = 0.0
+max_kick = 2.2
+kick_up = 55.0
+kick_right = 6.0
+upward_chance = 1.0
+impulse_tau = 0.065
+recenter_tau = 0.24

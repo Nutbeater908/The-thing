@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingMountProfile" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/mount_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+code = "R04"
+inward = 10.0
+outward = 8.0
+depression = 15.0
+elevation = 20.0
+yaw_rate = 70.0
+pitch_rate = 85.0
+stabilization = 1.0

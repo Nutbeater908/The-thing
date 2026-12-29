@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingArmor" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "reinforced"
+display_name = "正面加强装甲"
+short_name = "正面加强"
+description = "机舱主甲方案，按前、侧、后三个区域配置。"
+cabin_id = "cab"
+cost = 1416
+front = 60.0
+side = 40.0
+rear = 30.0

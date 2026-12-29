@@ -1,0 +1,532 @@
+{
+  "revision": "V8.1-hybrid-layout-v1",
+  "status": "design_candidate_only",
+  "date": "2026-12-18",
+  "reference": {
+    "folder": "isolated-projects/20261218-combat-contact-v7/project/showcase",
+    "cabin_bin_sha256": "7e47d9ac4823e98776bd60fe1481100bfd6b5a9693c2fff8d4a476aebd2f986e",
+    "cabin_source": "welded-cabin-flat-v1.blend",
+    "cabin_triangle_count": 33572
+  },
+  "frame": {
+    "parent": "Frame (Saddle)",
+    "xyz": [
+      "forward",
+      "up",
+      "starboard"
+    ],
+    "unit": "game_mm",
+    "size": "full_extent_xyz",
+    "Welded_origin_mm": [
+      -215.532,
+      -10.067,
+      0.0
+    ]
+  },
+  "boxes": [
+    {
+      "id": "ENG",
+      "label": "发动机",
+      "kind": "module_proxy",
+      "center_mm": [
+        -827.5,
+        645.0,
+        0.0
+      ],
+      "size_mm": [
+        345,
+        600,
+        570
+      ],
+      "slot": "ENG"
+    },
+    {
+      "id": "GEN",
+      "label": "发电机",
+      "kind": "module_proxy",
+      "center_mm": [
+        -492.5,
+        617.5,
+        0.0
+      ],
+      "size_mm": [
+        265,
+        475,
+        510
+      ],
+      "slot": "GEN"
+    },
+    {
+      "id": "FUEL",
+      "label": "油箱",
+      "kind": "module_proxy",
+      "center_mm": [
+        -690.0,
+        525.0,
+        -422.5
+      ],
+      "size_mm": [
+        600,
+        440,
+        195
+      ],
+      "slot": "FUEL"
+    },
+    {
+      "id": "RAD",
+      "label": "散热器",
+      "kind": "module_proxy",
+      "center_mm": [
+        -650.0,
+        1067.5,
+        0.0
+      ],
+      "size_mm": [
+        520,
+        165,
+        530
+      ],
+      "slot": "RAD"
+    },
+    {
+      "id": "BULK",
+      "label": "后隔板",
+      "kind": "partition",
+      "center_mm": [
+        -325.0,
+        725.0,
+        0.0
+      ],
+      "size_mm": [
+        20,
+        910,
+        1060
+      ]
+    },
+    {
+      "id": "PILOT",
+      "label": "驾驶位",
+      "kind": "clearance_only",
+      "center_mm": [
+        82.5,
+        727.5,
+        0.0
+      ],
+      "size_mm": [
+        715,
+        965,
+        580
+      ],
+      "slot": "CONTROL"
+    },
+    {
+      "id": "LEG",
+      "label": "脚舱",
+      "kind": "clearance_only",
+      "center_mm": [
+        702.5,
+        430.0,
+        0.0
+      ],
+      "size_mm": [
+        525,
+        320,
+        470
+      ],
+      "slot": "CONTROL"
+    },
+    {
+      "id": "BAT",
+      "label": "缓冲电池",
+      "kind": "module_proxy",
+      "center_mm": [
+        155.0,
+        590.0,
+        -440.0
+      ],
+      "size_mm": [
+        730,
+        440,
+        200
+      ],
+      "slot": "BAT"
+    },
+    {
+      "id": "MAG",
+      "label": "弹箱",
+      "kind": "module_proxy",
+      "center_mm": [
+        10.0,
+        620.0,
+        440.0
+      ],
+      "size_mm": [
+        440,
+        600,
+        190
+      ],
+      "slot": "MAG"
+    },
+    {
+      "id": "FEED",
+      "label": "供弹机",
+      "kind": "module_proxy",
+      "center_mm": [
+        415.0,
+        740.0,
+        455.0
+      ],
+      "size_mm": [
+        330,
+        200,
+        220
+      ],
+      "slot": "FEED"
+    },
+    {
+      "id": "BUS",
+      "label": "配电器",
+      "kind": "module_proxy",
+      "center_mm": [
+        792.5,
+        535.0,
+        -380.0
+      ],
+      "size_mm": [
+        295,
+        350,
+        210
+      ],
+      "slot": "BUS"
+    },
+    {
+      "id": "OPT",
+      "label": "观瞄组件",
+      "kind": "module_proxy",
+      "center_mm": [
+        1170.0,
+        650.0,
+        0.0
+      ],
+      "size_mm": [
+        140,
+        240,
+        330
+      ],
+      "slot": "OPT"
+    },
+    {
+      "id": "LINL",
+      "label": "左隔板",
+      "kind": "partition",
+      "center_mm": [
+        165.0,
+        627.5,
+        -315.0
+      ],
+      "size_mm": [
+        850,
+        675,
+        10
+      ]
+    },
+    {
+      "id": "LINR",
+      "label": "右隔板",
+      "kind": "partition",
+      "center_mm": [
+        165.0,
+        627.5,
+        315.0
+      ],
+      "size_mm": [
+        850,
+        675,
+        10
+      ]
+    },
+    {
+      "id": "HUMAN",
+      "label": "驾驶员",
+      "kind": "occupant_proxy",
+      "center_mm": [
+        10.0,
+        785.0,
+        0.0
+      ],
+      "size_mm": [
+        280,
+        520,
+        380
+      ],
+      "slot": "CONTROL"
+    }
+  ],
+  "external": {
+    "drives": [
+      {
+        "id": "DRIVE_L",
+        "pivot_mm_neutral": [
+          -50.336,
+          -775.182,
+          -519.381
+        ],
+        "members": [
+          "L_Mount",
+          "L_Bank"
+        ]
+      },
+      {
+        "id": "DRIVE_R",
+        "pivot_mm_neutral": [
+          -50.336,
+          -775.182,
+          519.381
+        ],
+        "members": [
+          "R_Mount",
+          "R_Bank"
+        ]
+      }
+    ],
+    "feed_route": [
+      "MAG",
+      "FEED",
+      "FEED_face",
+      "skin_reference",
+      "E_Out",
+      "T_Coupler",
+      "R_Receiver",
+      "B8-B"
+    ],
+    "fixed_points_mm": {
+      "FEED_face": [
+        414.468,
+        736.933,
+        565.0
+      ],
+      "skin_reference": [
+        414.468,
+        736.933,
+        671.306
+      ],
+      "O_Fixed": [
+        -215.532,
+        -10.067,
+        795.794
+      ],
+      "E_Out": [
+        414.468,
+        736.933,
+        703.294
+      ],
+      "T_Coupler": [
+        414.374,
+        736.891,
+        853.452
+      ]
+    },
+    "moving_marker": "R_Receiver"
+  },
+  "verification": {
+    "scope": "neutral cabin only, no armor or damage simulation",
+    "placement_box_count": 14,
+    "overlapping_pairs": 0,
+    "intentional_touch": [
+      "PILOT",
+      "LEG"
+    ],
+    "minimum_other_gap_mm": 20.0,
+    "triangle_intersections_with_20mm_expansion_per_face": 0,
+    "center_rays_meeting_mesh": 84,
+    "skin_crossings_z_mm": [
+      592.597,
+      645.68,
+      653.002,
+      671.306
+    ],
+    "ordered_interior_probes_ignoring_stopping": [
+      {
+        "start_mm": [
+          0,
+          740,
+          900
+        ],
+        "dir": [
+          0,
+          0,
+          -1
+        ],
+        "first_surface_mm": 228.69,
+        "ordered_ids": [
+          "MAG",
+          "LINR",
+          "HUMAN",
+          "LINL",
+          "BAT"
+        ]
+      },
+      {
+        "start_mm": [
+          0,
+          740,
+          -900
+        ],
+        "dir": [
+          0,
+          0,
+          1
+        ],
+        "first_surface_mm": 228.69,
+        "ordered_ids": [
+          "BAT",
+          "LINL",
+          "HUMAN",
+          "LINR",
+          "MAG"
+        ]
+      },
+      {
+        "start_mm": [
+          415,
+          745,
+          900
+        ],
+        "dir": [
+          0,
+          0,
+          -1
+        ],
+        "first_surface_mm": 228.69,
+        "ordered_ids": [
+          "FEED",
+          "LINR",
+          "LINL",
+          "BAT"
+        ]
+      },
+      {
+        "start_mm": [
+          -825,
+          600,
+          -900
+        ],
+        "dir": [
+          0,
+          0,
+          1
+        ],
+        "first_surface_mm": 243.58,
+        "ordered_ids": [
+          "FUEL",
+          "ENG"
+        ]
+      },
+      {
+        "start_mm": [
+          -1500,
+          600,
+          0
+        ],
+        "dir": [
+          1,
+          0,
+          0
+        ],
+        "first_surface_mm": 302.91,
+        "ordered_ids": [
+          "ENG",
+          "GEN",
+          "BULK",
+          "HUMAN",
+          "OPT"
+        ]
+      },
+      {
+        "start_mm": [
+          -750,
+          1700,
+          0
+        ],
+        "dir": [
+          0,
+          -1,
+          0
+        ],
+        "first_surface_mm": 335.62,
+        "ordered_ids": [
+          "RAD",
+          "ENG"
+        ]
+      },
+      {
+        "start_mm": [
+          805,
+          500,
+          -900
+        ],
+        "dir": [
+          0,
+          0,
+          1
+        ],
+        "first_surface_mm": 229.56,
+        "ordered_ids": [
+          "BUS"
+        ]
+      },
+      {
+        "start_mm": [
+          605,
+          470,
+          900
+        ],
+        "dir": [
+          0,
+          0,
+          -1
+        ],
+        "first_surface_mm": 228.69,
+        "ordered_ids": []
+      },
+      {
+        "start_mm": [
+          1700,
+          880,
+          0
+        ],
+        "dir": [
+          -1,
+          0,
+          0
+        ],
+        "first_surface_mm": 509.35,
+        "ordered_ids": [
+          "HUMAN",
+          "BULK",
+          "ENG"
+        ]
+      },
+      {
+        "start_mm": [
+          1700,
+          670,
+          0
+        ],
+        "dir": [
+          -1,
+          0,
+          0
+        ],
+        "first_surface_mm": 279.01,
+        "ordered_ids": [
+          "OPT",
+          "HUMAN",
+          "BULK",
+          "GEN",
+          "ENG"
+        ]
+      }
+    ]
+  }
+}

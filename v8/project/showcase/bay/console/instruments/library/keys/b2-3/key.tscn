@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="key.gd" id="1"]
+[ext_resource type="Texture2D" path="up.png" id="2"]
+[ext_resource type="Texture2D" path="lock.png" id="3"]
+[ext_resource type="Texture2D" path="down.png" id="4"]
+[ext_resource type="AudioStream" path="down.wav" id="5"]
+[ext_resource type="AudioStream" path="up.wav" id="6"]
+
+[node name="PanelKey" type="Control"]
+custom_minimum_size = Vector2(126, 50.4)
+offset_right = 180.0
+offset_bottom = 72.0
+script = ExtResource("1")
+caption = "装甲"
+legend = "Z"
+up = ExtResource("2")
+lock = ExtResource("3")
+down = ExtResource("4")
+sound_down = ExtResource("5")
+sound_up = ExtResource("6")
+recipe = {"center":1.0,"construction":"四角法兰","default":1.0,"finish":"赭黄烤漆","frame":1.0,"height":109.0,"id":"B2","key":85.5,"lamp":-87.5,"material":3,"name":"自锁键 · 四角法兰 · 赭黄烤漆","slot":1.0,"stroke":5.472,"type":"自锁键","width":316.0}

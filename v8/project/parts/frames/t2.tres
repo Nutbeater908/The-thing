@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThingFrame" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/frame_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/left.tres" id="L"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/right.tres" id="R"]
+
+[resource]
+script = ExtResource("1")
+part_id = "bridge_t2"
+display_name = "T2 承载底架"
+short_name = "重架"
+description = "独立双髋，左右兼容同系列步行组。"
+socket_family = "bed.1"
+rig_key = "bridge"
+left = ExtResource("L")
+right = ExtResource("R")
+bounds = AABB(-1.02, -1.05, -1.04, 2.1, 0.94, 2.08)

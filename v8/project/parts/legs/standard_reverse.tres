@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingLeg" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/leg_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "reverse"
+display_name = "标准逆关节腿"
+short_name = "标准腿"
+description = "仅供装配预览。"
+socket_family = "saddle.02"
+rig_key = "reverse"
+knee = Vector3(-1.554,-1.288,0)
+pitch_degrees = PackedInt32Array(0, -24, -110)

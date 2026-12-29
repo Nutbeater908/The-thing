@@ -1,0 +1,58 @@
+{
+  "source": "reviews/reverse-leg-v2/publish01/mesh.js",
+  "sha256": "3241e09386576cf38d820d683322dcb13bab629f07aa6cc1890e9776a1b2a4ae",
+  "batches": [
+    [
+      "cab",
+      331222,
+      702504
+    ],
+    [
+      "frame",
+      31214,
+      52968
+    ],
+    [
+      "foundryR_base",
+      31160,
+      65328
+    ],
+    [
+      "foundryR",
+      248591,
+      460452
+    ],
+    [
+      "foundryL_base",
+      31160,
+      65328
+    ],
+    [
+      "foundryL",
+      248591,
+      460452
+    ],
+    [
+      "reverseR_base",
+      18360,
+      44976
+    ],
+    [
+      "reverseR",
+      71372,
+      189420
+    ],
+    [
+      "reverseL_base",
+      18360,
+      44976
+    ],
+    [
+      "reverseL",
+      71372,
+      189420
+    ]
+  ],
+  "finish": "reviews/reverse-leg-finish-v1/publish01/mesh.js",
+  "finish_sha256": "d50828e8ffcc2dc3b29a3376cebabf63d7c2a1b58e7a99ffbbf01969c10dd711"
+}

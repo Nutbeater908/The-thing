@@ -1,0 +1,17 @@
+{
+  "center": 1.0,
+  "construction": "四角法兰",
+  "default": 4.0,
+  "finish": "铁红烤漆",
+  "frame": 1.0,
+  "height": 119.0,
+  "id": "B3",
+  "key": 83.5,
+  "lamp": -85.5,
+  "material": 4,
+  "name": "重型键 · 四角法兰 · 铁红烤漆",
+  "slot": 2.0,
+  "stroke": 6.498,
+  "type": "重型键",
+  "width": 334.0
+}

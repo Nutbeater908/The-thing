@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="counter.gd" id="1"]
+
+[node name="MechanicalCounter" type="Control"]
+offset_right = 288.0
+offset_bottom = 86.0
+mouse_filter = 2
+texture_filter = 4
+script = ExtResource("1")

@@ -1,0 +1,26 @@
+{
+  "source": "Generation-I-Optics-v1.blend",
+  "sha256": "4f8a4bf9e3b60d915e2c5b36a427741de163d73f886e304912563467aed88dc9",
+  "source_objects": 573,
+  "retained": 400,
+  "triangles": 33363,
+  "groups": {
+    "hull": 24903,
+    "weld": 2088,
+    "prism": 3144,
+    "low": 3228
+  },
+  "pivot_blender": [
+    0.47099995613098145,
+    1.7390440702438354,
+    -0.02199999988079071
+  ],
+  "scale": 0.4576043068640646,
+  "socket_z": 0.795794056369992,
+  "batches": [
+    [
+      77638,
+      100089
+    ]
+  ]
+}

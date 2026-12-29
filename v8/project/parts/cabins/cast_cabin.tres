@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ThingCabin" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/cabin_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/weapon_r.tres" id="gun"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/bed.tres" id="bed"]
+
+[ext_resource type="Resource" path="res://parts/profiles/sockets/weapon_l.tres" id="left_gun"]
+
+[resource]
+script = ExtResource("1")
+part_id = "cab"
+cost = 1180
+display_name = "铸造机舱"
+short_name = "机舱"
+description = "M1 标准铸造舱，采用弧形前壳、外置散热箱与左右 R04 通用挂点。"
+rig_key = "cab"
+use_welded_atlas = false
+surface_entry = true
+periscope_offset = Vector3(0.044, -0.015, 0)
+low_viewer_offset = Vector3(0.009, 0, 0)
+left_mount = ExtResource("left_gun")
+right_mount = ExtResource("gun")
+frame_mount = ExtResource("bed")
+hull_layout = "res://showcase/walker/cabin_cast.json"
+interior_layout = "res://showcase/inspection/interior_refit.json"
+plate_layout = "res://showcase/combat/armor_data.json"
+front_bounds = AABB(-0.45, -0.623, -1.72, 4.04, 3.783, 3.44)
+rear_bounds = AABB(-2.76, -0.623, -1.83, 2.31, 3.743, 3.66)

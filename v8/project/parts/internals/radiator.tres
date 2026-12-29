@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingRadiator" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/radiator_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "RAD"
+display_name = "散热器"
+short_name = "散热器"
+description = "冷却动力机组，失效时限制速度"
+role = "RAD"
+points = 2
+drag_mm = 4.0
+damaged_speed_ratio = 0.7

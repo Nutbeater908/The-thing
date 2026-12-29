@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ThingWeapon" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/weapon_definition.gd" id="1"]
+[ext_resource type="PackedScene" path="res://showcase/combat/ss11_mount.tscn" id="2"]
+[ext_resource type="Resource" path="res://parts/ammunition/ss11.tres" id="3"]
+[ext_resource type="Resource" path="res://parts/profiles/mounts/r04.tres" id="4"]
+[ext_resource type="AudioStream" path="res://showcase/combat/ss11/sound/launch.wav" id="5"]
+[ext_resource type="AudioStream" path="res://showcase/combat/ss11/sound/metal.wav" id="6"]
+[ext_resource type="AudioStream" path="res://showcase/combat/ss11/sound/ground.wav" id="7"]
+[ext_resource type="AudioStream" path="res://showcase/combat/ss11/sound/flight.wav" id="8"]
+
+[resource]
+script = ExtResource("1")
+part_id = "ss11"
+display_name = "SS.11 双联导弹"
+short_name = "SS.11"
+description = "R04 竖排双联破甲导弹。每架两枚，随准星平稳制导，单机同时只能引导一枚。"
+socket_family = "cabin.r04"
+mount_profile = ExtResource("4")
+cost = 1180
+assembly = ExtResource("2")
+primary = ExtResource("3")
+guidance_mode = 1
+missile_speed = 64.0
+guidance_response = 4.5
+shot = ExtResource("5")
+flight_loop = ExtResource("8")
+metal_hit = ExtResource("6")
+ground_hit = ExtResource("7")
+shot_pitch = 1.0
+rpm = 30.0
+maximum_range = 900.0
+base_cone = 0.0
+move_cone = 0.0
+bloom_per_round = 0.0
+max_bloom = 0.0
+max_kick = 0.0
+kick_up = 0.0
+kick_right = 0.0

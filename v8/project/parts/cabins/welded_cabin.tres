@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ThingCabin" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/cabin_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/weapon_r.tres" id="gun"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/bed.tres" id="bed"]
+
+[ext_resource type="Resource" path="res://parts/profiles/sockets/weapon_l.tres" id="left_gun"]
+
+[resource]
+script = ExtResource("1")
+part_id = "cab"
+cost = 1180
+display_name = "焊接机舱"
+short_name = "机舱"
+description = "焊接主舱，承载底架及左右两座 R04 通用挂架。"
+rig_key = "cab"
+left_mount = ExtResource("left_gun")
+right_mount = ExtResource("gun")
+frame_mount = ExtResource("bed")
+hull_layout = "res://showcase/walker/cabin_refit.json"
+interior_layout = "res://showcase/inspection/interior_refit.json"
+plate_layout = "res://showcase/combat/armor_data.json"
+front_bounds = AABB(-2.55,-0.14,-1.48,5.22,2.38,2.96)
+rear_bounds = AABB(-2.55,0.08,-1.94,1.92,2.08,3.88)

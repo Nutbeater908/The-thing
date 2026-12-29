@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThingBattery" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/battery_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "battery_h"
+display_name = "长时应急电池"
+short_name = "长时电池"
+description = "主机停转后继续供电 8 秒，较重，起步迟缓。"
+role = "BAT"
+points = 6
+drag_mm = 15.0
+emergency_seconds = 8
+damaged_accel_ratio = 0.61
+thrust_factor = 0.91

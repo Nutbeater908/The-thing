@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="module.gd" id="1"]
+[ext_resource type="Texture2D" path="strip.png" id="2"]
+[ext_resource type="AudioStream" path="act.wav" id="3"]
+[ext_resource type="AudioStream" path="alt.wav" id="4"]
+[ext_resource type="AudioStream" path="tick.wav" id="5"]
+[node name="Instrument" type="Control"]
+custom_minimum_size = Vector2(36, 36)
+offset_right = 120.0
+offset_bottom = 120.0
+script = ExtResource("1")
+profile = {"family":"拨杆","finish":"铁红烤漆","id":"t3-3","name":"保险拨杆 · 铁红烤漆","style":"保险拨杆","usage":"先开盖，再拨动。点击上方护盖即可合盖并自动断开。","version":"1.0.0"}
+atlas = ExtResource("2")
+act = ExtResource("3")
+alt = ExtResource("4")
+tick = ExtResource("5")
+legend = "LINE 03"

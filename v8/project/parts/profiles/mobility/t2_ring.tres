@@ -1,0 +1,10 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/ring_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+rate = 165.0
+acceleration = 760.0
+stationary_start = 55.0
+stationary_rest = 14.0

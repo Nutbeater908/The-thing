@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://showcase/battle/rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+duration = 210.0
+capture_time = 8.0
+score_goal = 60.0
+player_dp = 520
+original_dp = 220
+reinforced_dp = 260
+supply_period = 20.0
+supply_dp = 80
+ally_arrivals = PackedFloat32Array(0, 0, 0, 25, 55, 90, 120)
+enemy_arrivals = PackedFloat32Array(0, 0, 0, 0, 24, 32, 54, 66, 92, 120)
+ally_limit = 4
+enemy_limit = 5

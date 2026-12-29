@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThingRadiator" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/radiator_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "radiator_s"
+display_name = "轻量散热器"
+short_name = "轻量散热"
+description = "换向和横移负担更小，受损后仅保留半速。"
+role = "RAD"
+points = 1
+drag_mm = 3.0
+damaged_speed_ratio = 0.5
+traverse_factor = 1.09
+speed_factor = 1.03

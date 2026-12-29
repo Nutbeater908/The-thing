@@ -1,0 +1,17 @@
+{
+  "center": 1.0,
+  "construction": "四角法兰",
+  "default": 1.0,
+  "finish": "灰绿烤漆",
+  "frame": 1.0,
+  "height": 109.0,
+  "id": "B2",
+  "key": 85.5,
+  "lamp": -87.5,
+  "material": 1,
+  "name": "自锁键 · 四角法兰 · 灰绿烤漆",
+  "slot": 1.0,
+  "stroke": 5.472,
+  "type": "自锁键",
+  "width": 316.0
+}

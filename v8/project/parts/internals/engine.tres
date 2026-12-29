@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingInternal" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/internal_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "ENG"
+display_name = "发动机"
+short_name = "发动机"
+description = "带动同轴发电机，失效时中断主发电"
+role = "ENG"
+points = 6
+drag_mm = 14.0

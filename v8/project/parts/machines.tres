@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ThingMachineNames" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/machine_names.gd" id="names"]
+[ext_resource type="Script" path="res://parts/definitions/machine_definition.gd" id="model"]
+
+[sub_resource type="Resource" id="generation_i"]
+script = ExtResource("model")
+model_id = "generation-i"
+origin_side = 0
+number = 1
+vehicle_class = "通用步行战车"
+aliases = PackedStringArray("初代通用机", "generation_i", "棘轮", "工-12", "工-12「棘轮」")
+in_service = true
+
+[sub_resource type="Resource" id="foreman"]
+script = ExtResource("model")
+model_id = "foreman"
+origin_side = 0
+number = 2
+experimental = true
+vehicle_class = "重型步行战车"
+aliases = PackedStringArray("领班", "领班 v4", "foreman-v4", "锻锤", "工-27", "工-27「锻锤」")
+in_service = false
+
+[resource]
+script = ExtResource("names")
+series = PackedStringArray("南方陆军", "北方陆军")
+patterns = PackedStringArray("M{number}", "第{number}式")
+trial_patterns = PackedStringArray("T{number}", "")
+models = Array[ExtResource("model")]([SubResource("generation_i"), SubResource("foreman")])

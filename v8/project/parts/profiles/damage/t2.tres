@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThingProtection" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/protection_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+main = 54.0
+deck = 24.0
+hip = 32.0
+leg = 26.0
+gun = 12.0
+feed = 6.0
+base = 44.0
+linr = 9.0
+linl = 8.0
+bulk = 14.0

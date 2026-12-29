@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThingAmmo" format=3]
+[ext_resource type="Script" path="res://parts/definitions/ammunition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+label = "HE"
+flight_speed = 290.0
+high_explosive = true
+penetration_mm = PackedVector2Array(0, 27, 900, 27)
+bounce_deg = 90.0
+blast_radius = 4.5
+blast_damage = 4
+blast_limit = 3
+fragment_count = 15
+fragment_spread_deg = 49.0
+fragment_reach = 1.25
+fragment_damage = 2
+fragment_limit = 2

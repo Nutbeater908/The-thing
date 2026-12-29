@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingOptics" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/optics_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "OPT"
+display_name = "观瞄组件"
+short_name = "观瞄"
+description = "上潜望镜与下观瞄镜独立受损。任一完好时可继续观测与制导。"
+role = "OPT"
+points = 2
+drag_mm = 6.0
+spent_drag_mm = 2.0

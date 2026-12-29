@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ThingCabin" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/cabin_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/weapon_r.tres" id="right"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/weapon_l.tres" id="left"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/bed.tres" id="bed"]
+
+[resource]
+script = ExtResource("1")
+part_id = "cab_t2"
+display_name = "T2 重型机舱"
+short_name = "T2"
+description = "左前驾驶，右舱独立供弹，动力包后置。两侧可使用 R04 转接座与 R05 重挂架。"
+rig_key = "foreman"
+use_welded_atlas = false
+surface_entry = true
+left_mount = ExtResource("left")
+right_mount = ExtResource("right")
+frame_mount = ExtResource("bed")
+hull_layout = "res://showcase/t2/geometry/body.json"
+interior_generator = "res://showcase/t2/interior_art.gd"
+plate_layout = "res://showcase/t2/armor_layout.json"
+front_bounds = AABB(-0.118, -0.255, -1.075, 2.26, 1.715, 2.15)
+rear_bounds = AABB(-1.882, -0.255, -1.13, 1.764, 1.95, 2.26)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://showcase/drive/profile.gd" id="1"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/engine_idle.wav" id="engine_idle"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/engine_load.wav" id="engine_load"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/generator.wav" id="generator"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/joint_move.wav" id="joint_move"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/release_01.wav" id="release_01"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/release_02.wav" id="release_02"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/plant_01.wav" id="plant_01"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/plant_02.wav" id="plant_02"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/plant_03.wav" id="plant_03"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/settle.wav" id="settle"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/brake.wav" id="brake"]
+[ext_resource type="AudioStream" path="res://showcase/drive/audio/engine_cut.wav" id="engine_cut"]
+
+[resource]
+script = ExtResource("1")
+engine_idle = ExtResource("engine_idle")
+engine_load = ExtResource("engine_load")
+generator = ExtResource("generator")
+joint_move = ExtResource("joint_move")
+settle = ExtResource("settle")
+brake = ExtResource("brake")
+engine_cut = ExtResource("engine_cut")
+release = Array[AudioStream]([ExtResource("release_01"), ExtResource("release_02")])
+plant = Array[AudioStream]([ExtResource("plant_01"), ExtResource("plant_02"), ExtResource("plant_03")])

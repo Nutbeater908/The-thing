@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://showcase/bay/bay.tscn" id="1"]
+[ext_resource type="Script" path="bench.gd" id="2"]
+
+[node name="AssemblyBay" instance=ExtResource("1")]
+script = ExtResource("2")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingArmor" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "heavy"
+display_name = "重型防护装甲"
+short_name = "重型防护"
+description = "机舱正面 62 mm，侧面 50 mm，后部 40 mm。"
+cabin_id = "cab"
+cost = 1220
+front = 62.0
+side = 50.0
+rear = 40.0

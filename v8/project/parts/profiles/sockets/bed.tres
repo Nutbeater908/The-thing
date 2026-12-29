@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ThingSocket" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/socket.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+slot = "bed"
+title = "底架座"
+family = "bed.1"
+position = Vector3(0.1825, -0.622, 0)

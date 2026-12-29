@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ThingArmor" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/armor_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "t2_lite"
+display_name = "T2 快速突进装甲"
+short_name = "快速突进"
+description = "驾驶舱鼻甲 58 mm，上斜甲 46 mm，侧甲 38 mm，动力舱尾板 27 mm。"
+cabin_id = "cab_t2"
+front = 58.0
+side = 38.0
+rear = 27.0
+sections = {"main": 46.0, "cheek": 43.0, "lower": 34.0, "belly": 18.0, "cooler": 25.0, "sponson": 50.0}

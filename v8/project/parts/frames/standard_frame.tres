@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ThingFrame" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/frame_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/left.tres" id="L"]
+[ext_resource type="Resource" path="res://parts/profiles/sockets/right.tres" id="R"]
+
+[resource]
+script = ExtResource("1")
+part_id = "frame"
+cost = 520
+display_name = "下挂底架"
+short_name = "底架"
+description = "连接机舱和双髋。"
+socket_family = "bed.1"
+rig_key = "frame"
+left = ExtResource("L")
+right = ExtResource("R")
+bounds = AABB(-1.4,-0.976,-1.28,3.04,0.34,2.56)

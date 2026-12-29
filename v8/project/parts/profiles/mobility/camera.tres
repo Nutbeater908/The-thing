@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ThingCameraProfile" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/camera_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+sensitivity = Vector2(0.0027,0.0024)
+return_time = 0.3

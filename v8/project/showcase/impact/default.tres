@@ -1,0 +1,23 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://showcase/impact/profile.gd" id="1"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/steel_v2/cabin_stop_01.wav" id="cabin_stop_01"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/steel_v2/cabin_stop_02.wav" id="cabin_stop_02"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/steel_v2/cabin_stop_03.wav" id="cabin_stop_03"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_glance_01.wav" id="cabin_glance_01"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_glance_02.wav" id="cabin_glance_02"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_breach_01.wav" id="cabin_breach_01"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_breach_02.wav" id="cabin_breach_02"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_breach_03.wav" id="cabin_breach_03"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_rattle_01.wav" id="cabin_rattle_01"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_rattle_02.wav" id="cabin_rattle_02"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_chips_01.wav" id="cabin_chips_01"]
+[ext_resource type="AudioStream" path="res://showcase/impact/audio/cabin_chips_02.wav" id="cabin_chips_02"]
+
+[resource]
+script = ExtResource("1")
+stop = Array[AudioStream]([ExtResource("cabin_stop_01"), ExtResource("cabin_stop_02"), ExtResource("cabin_stop_03")])
+glance = Array[AudioStream]([ExtResource("cabin_glance_01"), ExtResource("cabin_glance_02")])
+breach = Array[AudioStream]([ExtResource("cabin_breach_01"), ExtResource("cabin_breach_02"), ExtResource("cabin_breach_03")])
+rattle = Array[AudioStream]([ExtResource("cabin_rattle_01"), ExtResource("cabin_rattle_02")])
+chips = Array[AudioStream]([ExtResource("cabin_chips_01"), ExtResource("cabin_chips_02")])

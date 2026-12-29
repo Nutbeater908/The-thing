@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ThingBattery" format=3]
+
+[ext_resource type="Script" path="res://parts/definitions/battery_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+part_id = "battery_s"
+display_name = "瞬时放电电池"
+short_name = "脉冲电池"
+description = "起步和转向更快，主机失效后仅供电 1.5 秒。"
+role = "BAT"
+points = 3
+drag_mm = 8.0
+emergency_seconds = 1.5
+damaged_accel_ratio = 0.44
+thrust_factor = 1.14
+traverse_factor = 1.05

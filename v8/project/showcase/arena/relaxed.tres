@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://showcase/combat/rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+notice = 1.65
+reacquire = 0.8
+vision_deg = 110.0
+track_delay = 0.34
+extrapolate = 0.07
+aim_filter = 0.125
+burst_size = 2
+rest = 1.65
