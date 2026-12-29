@@ -4,13 +4,13 @@
 
 为分队选配机体和武器，亲自驾驶一台机体，与友军争夺阵地。交火时，通过命中回放观察弹道和受损部位，再决定是继续射击、换目标，还是绕到侧翼。
 
-[试玩与操作说明](v8/README.md) · [Godot 工程](v8/project/project.godot) · [部件与武器资源](v8/project/parts/)
+[试玩与操作](v8/README.md) · [当前策划案](docs/当前策划案.md) · [试玩与验收](docs/待办.md) · [文档导航](docs/README.md)
 
 ## 快速启动
 
 仓库提供源码和资源，不含 Windows 可执行文件。
 
-1. 下载或克隆完整仓库，在 Godot 项目管理器中导入 **`v8/project/project.godot`**。请跳过仓库根目录的同名文件。
+1. 下载或克隆完整仓库，在 Godot 项目管理器中导入 [**`v8/project/project.godot`**](v8/project/project.godot)。选择名称为 `The Thing - Unified Parts 1219 V8` 的工程。仓库根目录的同名文件会打开早期技术预览。
 2. 等待资源导入完成，在编辑器中按 `F5` 进入主菜单。默认使用 Forward+，需要 OpenGL 兼容模式时参见[启动说明](v8/README.md#启动)。
 
 ## 第一场战术演习
@@ -31,6 +31,11 @@
 
 - 主菜单的「内容编辑」可检索界面文字和部件参数，保存后重启生效。详见[编辑说明](v8/README.md#编辑内容)。
 - 钢厂场景和压力测试退出时偶有资源释放警告。长局稳定性与战斗平衡仍待验证。
+
+## 仓库导航
+
+- [V8 R6 源码](v8/project/) · [部件与武器资源](v8/project/parts/) · [工程交接](docs/AGENT_HANDOFF.md)
+- [历史资料索引](docs/archive/README.md)收录早期策划与预览说明。根目录下的 `scripts/`、`scenes/`、`showcase/` 和 `tests/` 等属于早期工程。当前开发与验证请从 `v8/` 进入。
 
 ## 许可说明
 
